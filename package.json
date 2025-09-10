@@ -15,7 +15,9 @@
   "license": "DWTFYW",
   "scripts": {
     "release": "release-it",
-    "test": "bun test"
+    "test": "bun test",
+    "start": "bun run index.ts",
+    "dev": "bun --watch index.ts"
   },
   "release-it": {
     "$schema": "https://unpkg.com/release-it@19/schema/release-it.json",
