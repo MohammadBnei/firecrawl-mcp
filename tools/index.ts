@@ -1,4 +1,4 @@
-import { McpServer } from "@mcp/core";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { FirecrawlService } from "../service/firecrawl";
 import { registerScrapeUrlTool } from "./scrapeUrl";
 
