@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, mock } from "bun:test";
 import { startServer, stopServer } from "../index"; // Import server control functions
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"; // Import MCP Client
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"; // Import Client Transport
-import { FirecrawlService } from "../service/firecrawl";
 
 // Define the port for the e2e test server
 const E2E_TEST_PORT = 8081; // Use a different port to avoid conflicts
