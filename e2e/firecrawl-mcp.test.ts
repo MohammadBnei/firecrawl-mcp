@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, mock } from "bun:test";
 import { startServer, stopServer } from "../index"; // Import server control functions
-import { Client } from "@modelcontextprotocol/sdk/client/index.js"; // Import MCP Client
+import { Client } from "@modelcontextprotocol/sdk/client"; // Import MCP Client
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"; // Import Client Transport
 
 // Define the port for the e2e test server
@@ -47,9 +47,7 @@ describe('Firecrawl MCP E2E Test', () => {
       name: "e2e-test-client",
       version: "1.0.0",
     });
-    const transport = new StreamableHTTPClientTransport(new URL(`${serverUrl}mcp`), {
-      accept: "application/json, text/event-stream", // Set the required Accept header
-    });
+    const transport = new StreamableHTTPClientTransport(new URL(`${serverUrl}mcp`));
     await mcpClient.connect(transport);
     console.log("E2E Test: MCP client connected."); // Log client connection status
   });
@@ -61,7 +59,7 @@ describe('Firecrawl MCP E2E Test', () => {
 
     // Disconnect MCP client
     if (mcpClient) {
-      await mcpClient.disconnect();
+      await mcpClient.close();
       console.log("E2E Test: MCP client disconnected.");
     }
   });
