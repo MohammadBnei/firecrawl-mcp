@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, mock } from "bun:test";
+import { describe, it, expect, beforeAll, afterAll, jest } from "bun:test"; // Import jest
 import { startServer, stopServer } from "../index"; // Import server control functions
 import { Client } from "@modelcontextprotocol/sdk/client"; // Import MCP Client
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"; // Import Client Transport
@@ -15,14 +15,12 @@ process.env.PORT = E2E_TEST_PORT.toString();
 describe('Firecrawl MCP E2E Test', () => {
   let serverUrl: string;
   let mcpClient: Client; // MCP Client instance
-  let scrapeUrlMock: ReturnType<typeof mock.method>;
+  let scrapeUrlSpy: jest.SpyInstance; // Use SpyInstance for type safety
 
   beforeAll(async () => {
-    // Mock the methods of the FirecrawlService instance that will be used by the server
-    // This needs to happen *after* the FirecrawlService is initialized in index.ts
-    // but *before* any tests run that would call those methods.
-    // Since index.ts initializes FirecrawlService at the top level, we can mock its prototype.
-    scrapeUrlMock = mock.method(FirecrawlService.prototype, "scrapeUrl", async (url: string, options?: any) => {
+    // Spy on the scrapeUrl method of the FirecrawlService prototype
+    // This allows us to mock its implementation and assert on its calls
+    scrapeUrlSpy = jest.spyOn(FirecrawlService.prototype, "scrapeUrl").mockImplementation(async (url: string, options?: any) => {
       if (url === "https://www.firecrawl.dev/blog") {
         return [{ url, content: "Mocked blog content", ...options }];
       }
@@ -51,9 +49,9 @@ describe('Firecrawl MCP E2E Test', () => {
   });
 
   afterAll(async () => {
-    // Restore the mock after all tests
-    if (scrapeUrlMock) {
-      scrapeUrlMock.restore();
+    // Restore the original implementation of the method after all tests
+    if (scrapeUrlSpy) {
+      scrapeUrlSpy.mockRestore(); // Use mockRestore for jest.spyOn
     }
 
     // Stop the MCP server after all tests
@@ -87,7 +85,7 @@ describe('Firecrawl MCP E2E Test', () => {
     });
 
     // Assert that the mocked scrapeUrl method was called
-    expect(FirecrawlService.prototype.scrapeUrl).toHaveBeenCalledWith(testUrl, {});
+    expect(scrapeUrlSpy).toHaveBeenCalledWith(testUrl, {}); // Assert on the spy
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
     expect(parsedContent.length).toBeGreaterThan(0);
@@ -106,7 +104,7 @@ describe('Firecrawl MCP E2E Test', () => {
     });
 
     // Assert that the mocked scrapeUrl method was called
-    expect(FirecrawlService.prototype.scrapeUrl).toHaveBeenCalledWith(invalidUrl, undefined);
+    expect(scrapeUrlSpy).toHaveBeenCalledWith(invalidUrl, undefined); // Assert on the spy
     expect(result.content[0].type).toBe("text");
     expect(result.content[0].text).toContain(`Failed to scrape URL: ${invalidUrl}. Details: Mocked scrape error: Invalid URL`);
     expect(result.isError).toBeTrue();
