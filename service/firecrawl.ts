@@ -164,4 +164,19 @@ export class FirecrawlService {
       throw new Error(`Failed to perform search. Details: ${error.message}`);
     }
   }
+
+  /**
+   * Extracts structured data from a URL or HTML content based on a provided JSON schema.
+   * @param options Options for extraction, including url or html, schema, and an optional prompt.
+   * @returns The extracted structured data.
+   */
+  async extract(options: { url?: string; html?: string; schema: Record<string, any>; extractionPrompt?: string }): Promise<any> {
+    try {
+      const result = await this.firecrawl.extract(options);
+      return result;
+    } catch (error: any) {
+      console.error(`Error extracting data:`, error);
+      throw new Error(`Failed to extract data. Details: ${error.message}`);
+    }
+  }
 }
