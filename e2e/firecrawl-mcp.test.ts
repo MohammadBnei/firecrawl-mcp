@@ -77,7 +77,8 @@ describe('Firecrawl MCP E2E Test', () => {
     // This requires accessing the internal tool handler, which might not be directly exposed.
     // A better way is to use the MCP client SDK to interact with the server.
     // For E2E, we'll simulate the tool call directly.
-    const toolHandler = mcpServerInstance['tools'].get('scrapeUrl')?.handler;
+    const toolHandler = mcpServerInstance['tool'].
+    
 
     expect(toolHandler).toBeDefined();
 
@@ -95,7 +96,7 @@ describe('Firecrawl MCP E2E Test', () => {
   it('should return an error for an invalid URL via the scrapeUrl tool handler', async () => {
     const invalidUrl = "https://invalid.url";
 
-    const toolHandler = mcpServerInstance['tools'].get('scrapeUrl')?.handler;
+    const toolHandler = mcpServerInstance['tool'].get('scrapeUrl')?.handler;
     expect(toolHandler).toBeDefined();
 
     const result = await toolHandler({ url: invalidUrl });
