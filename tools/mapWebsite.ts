@@ -13,7 +13,7 @@ export function registerMapWebsiteTool(mcpServer: McpServer, firecrawlService: F
     {
       title: "Map Website",
       description: "Maps a website to get its links and structure.",
-      inputSchema: z.object({ // Corrected: This is the Zod object for the inputSchema
+      inputSchema: { // Corrected: This is now a plain object
         url: z.string().url("Invalid URL format"),
         limit: z.number().int().positive().optional(),
         excludes: z.array(z.string()).optional(),
@@ -21,7 +21,7 @@ export function registerMapWebsiteTool(mcpServer: McpServer, firecrawlService: F
         maxDepth: z.number().int().positive().optional(),
         allowList: z.array(z.string()).optional(),
         denyList: z.array(z.string()).optional(),
-      }),
+      },
     },
     async ({ url, ...options }) => { // Destructure url and rest of options
       try {

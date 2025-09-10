@@ -133,7 +133,7 @@ export function registerScrapeUrlTool(mcpServer: McpServer, firecrawlService: Fi
     {
       title: "Scrape URL",
       description: "Scrapes content from a given URL using Firecrawl. Returns content in markdown, html, or raw text.",
-      inputSchema: z.object({ // Corrected: This is the Zod object for the inputSchema
+      inputSchema: { // Corrected: This is now a plain object
         url: z.string().url("Invalid URL format"),
         formats: FormatsSchema,
         onlyMainContent: z.boolean().default(true).optional(),
@@ -153,7 +153,7 @@ export function registerScrapeUrlTool(mcpServer: McpServer, firecrawlService: Fi
         proxy: z.enum(["basic", "stealth", "auto"]).default("auto").optional(),
         storeInCache: z.boolean().default(true).optional(),
         zeroDataRetention: z.boolean().default(false).optional(),
-      }),
+      },
     },
     async ({ url, ...options }) => { // Destructure url and rest of options
       try {

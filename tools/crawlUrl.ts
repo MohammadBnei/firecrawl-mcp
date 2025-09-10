@@ -16,7 +16,7 @@ export function registerCrawlUrlTool(mcpServer: McpServer, firecrawlService: Fir
     {
       title: "Crawl URL",
       description: "Crawls a website and waits for completion, returning all scraped data.",
-      inputSchema: z.object({ // Corrected: This is the Zod object for the inputSchema
+      inputSchema: { // Corrected: This is now a plain object
         url: z.string().url("Invalid URL format"),
         limit: z.number().int().positive().optional(),
         excludes: z.array(z.string()).optional(),
@@ -32,7 +32,7 @@ export function registerCrawlUrlTool(mcpServer: McpServer, firecrawlService: Fir
         maxWaitTime: z.number().int().positive().optional(),
         pollInterval: z.number().int().positive().optional(),
         timeout: z.number().int().positive().optional(),
-      }),
+      },
     },
     async ({ url, ...options }) => { // Destructure url and rest of options
       try {

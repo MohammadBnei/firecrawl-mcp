@@ -13,13 +13,13 @@ export function registerCheckCrawlStatusTool(mcpServer: McpServer, firecrawlServ
     {
       title: "Check Crawl Status",
       description: "Checks the status of a previously started crawl job.",
-      inputSchema: z.object({ // Corrected: This is the Zod object for the inputSchema
+      inputSchema: { // Corrected: This is now a plain object
         crawlId: z.string().min(1, "Crawl ID cannot be empty"),
         autoPaginate: z.boolean().optional(),
         maxPages: z.number().int().positive().optional(),
         maxResults: z.number().int().positive().optional(),
         maxWaitTime: z.number().int().positive().optional(),
-      }),
+      },
     },
     async ({ crawlId, ...options }) => { // Destructure crawlId and rest of options
       try {

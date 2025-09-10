@@ -16,7 +16,7 @@ export function registerStartCrawlTool(mcpServer: McpServer, firecrawlService: F
     {
       title: "Start Crawl Job",
       description: "Starts a crawl job without waiting for completion, returning a job ID.",
-      inputSchema: z.object({ // Corrected: This is the Zod object for the inputSchema
+      inputSchema: { // Corrected: This is now a plain object
         url: z.string().url("Invalid URL format"),
         limit: z.number().int().positive().optional(),
         excludes: z.array(z.string()).optional(),
@@ -26,7 +26,7 @@ export function registerStartCrawlTool(mcpServer: McpServer, firecrawlService: F
         denyList: z.array(z.string()).optional(),
         returnOnlyUrls: z.boolean().optional(),
         scrapeOptions: ScrapeOptionsSchema, // Placeholder for detailed scrape options
-      }),
+      },
     },
     async ({ url, ...options }) => { // Destructure url and rest of options
       try {

@@ -13,9 +13,9 @@ export function registerCancelCrawlTool(mcpServer: McpServer, firecrawlService: 
     {
       title: "Cancel Crawl Job",
       description: "Cancels a running crawl job.",
-      inputSchema: z.object({ // Corrected: This is the Zod object for the inputSchema
+      inputSchema: { // Corrected: This is now a plain object
         crawlId: z.string().min(1, "Crawl ID cannot be empty"),
-      }),
+      },
     },
     async ({ crawlId }) => {
       try {

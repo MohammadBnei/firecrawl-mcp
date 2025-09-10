@@ -16,7 +16,7 @@ export function registerBatchScrapeTool(mcpServer: McpServer, firecrawlService: 
     {
       title: "Batch Scrape URLs",
       description: "Performs a batch scrape of multiple URLs.",
-      inputSchema: { // Corrected: This is the Zod object for the inputSchema
+      inputSchema: { // Corrected: This is now a plain object
         urls: z.array(z.string().url("Invalid URL format in array")).min(1, "At least one URL is required"),
         scrapeOptions: ScrapeOptionsSchema, // Placeholder for detailed scrape options
         autoPaginate: z.boolean().optional(),
