@@ -16,14 +16,14 @@ export function registerBatchScrapeTool(mcpServer: McpServer, firecrawlService: 
     {
       title: "Batch Scrape URLs",
       description: "Performs a batch scrape of multiple URLs.",
-      inputSchema: z.object({ // Corrected: This is the Zod object for the inputSchema
+      inputSchema: { // Corrected: This is the Zod object for the inputSchema
         urls: z.array(z.string().url("Invalid URL format in array")).min(1, "At least one URL is required"),
         scrapeOptions: ScrapeOptionsSchema, // Placeholder for detailed scrape options
         autoPaginate: z.boolean().optional(),
         maxPages: z.number().int().positive().optional(),
         maxResults: z.number().int().positive().optional(),
         maxWaitTime: z.number().int().positive().optional(),
-      }),
+      },
     },
     async ({ urls, ...options }) => { // Destructure urls and rest of options
       try {
