@@ -1,4 +1,4 @@
-import FirecrawlApp from '@mendable/firecrawl-js';
+import FirecrawlApp, { type BatchScrapeJob, type CrawlJob, type MapData, type SearchData } from '@mendable/firecrawl-js';
 
 /**
  * Configuration interface for FirecrawlService.
@@ -32,7 +32,9 @@ export class FirecrawlService {
    * @param options Optional parameters for scraping.
    * @returns The scraped content.
    */
-  async scrapeUrl(url: string, options?: any): Promise<any> {
+  async scrapeUrl(url: string, options?: any): Promise<Omit<Document, "json"> & {
+    json?: unknown;
+  }> {
     try {
       const result = await this.firecrawl.scrape(url, options);
       return result;
@@ -49,7 +51,7 @@ export class FirecrawlService {
    * @param options Optional parameters for crawling.
    * @returns The crawled data.
    */
-  async crawlUrl(url: string, options?: any): Promise<any> {
+  async crawlUrl(url: string, options?: any): Promise<CrawlJob> {
     try {
       const result = await this.firecrawl.crawl(url, options);
       return result;
@@ -81,7 +83,7 @@ export class FirecrawlService {
    * @param options Optional parameters for getting crawl status.
    * @returns The status of the crawl job.
    */
-  async getCrawlStatus(crawlId: string, options?: any): Promise<any> {
+  async getCrawlStatus(crawlId: string, options?: any): Promise<CrawlJob> {
     try {
       const status = await this.firecrawl.getCrawlStatus(crawlId, options);
       return status;
@@ -119,7 +121,7 @@ export class FirecrawlService {
    * @param options Optional parameters for mapping.
    * @returns The website map.
    */
-  async mapWebsite(url: string, options?: any): Promise<any> {
+  async mapWebsite(url: string, options?: any): Promise<MapData> {
     try {
       const result = await this.firecrawl.map(url, options);
       return result;
@@ -135,10 +137,10 @@ export class FirecrawlService {
    * @param options Optional parameters for batch scraping.
    * @returns The result of the batch scrape operation.
    */
-  async batchScrape(urls: string[], options?: any): Promise<any> {
+  async batchScrape(urls: string[], options?: any): Promise<BatchScrapeJob> {
     try {
       // The Firecrawl SDK's batchScrape method expects the urls as part of the options object
-      const result = await this.firecrawl.batchScrape({ urls, ...options });
+      const result = await this.firecrawl.batchScrape(urls, options);
       return result;
     } catch (error: any) {
       console.error(`Error performing batch scrape:`, error);
@@ -152,9 +154,10 @@ export class FirecrawlService {
    * @param options Optional parameters for the search.
    * @returns The search results.
    */
-  async search(query: string, options?: any): Promise<any> {
+  async search(query: string, options?: any): Promise<SearchData> {
     try {
       const result = await this.firecrawl.search(query, options);
+      console.log({result, query, options})
       return result;
     } catch (error: any) {
       console.error(`Error performing search for query "${query}":`, error);
