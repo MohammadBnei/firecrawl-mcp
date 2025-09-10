@@ -15,13 +15,14 @@ process.env.PORT = E2E_TEST_PORT.toString();
 describe('Firecrawl MCP E2E Test', () => {
   let serverUrl: string;
   let mcpClient: Client; // MCP Client instance
+  let scrapeUrlMock: ReturnType<typeof mock.method>;
 
   beforeAll(async () => {
     // Mock the methods of the FirecrawlService instance that will be used by the server
     // This needs to happen *after* the FirecrawlService is initialized in index.ts
     // but *before* any tests run that would call those methods.
     // Since index.ts initializes FirecrawlService at the top level, we can mock its prototype.
-    mock.method(FirecrawlService.prototype, "scrapeUrl", async (url: string, options?: any) => {
+    scrapeUrlMock = mock.method(FirecrawlService.prototype, "scrapeUrl", async (url: string, options?: any) => {
       if (url === "https://www.firecrawl.dev/blog") {
         return [{ url, content: "Mocked blog content", ...options }];
       }
@@ -50,6 +51,11 @@ describe('Firecrawl MCP E2E Test', () => {
   });
 
   afterAll(async () => {
+    // Restore the mock after all tests
+    if (scrapeUrlMock) {
+      scrapeUrlMock.restore();
+    }
+
     // Stop the MCP server after all tests
     stopServer();
     console.log("E2E Test: MCP server stopped.");
