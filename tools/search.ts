@@ -148,7 +148,7 @@ export function registerSearchTool(mcpServer: McpServer, firecrawlService: Firec
         return {
           content: [{
             type: "text",
-            text: JSON.stringify(searchResult || {}, null, 2),
+            text: JSON.stringify(searchResult || {}, null, 2), // Re-introduce JSON.stringify and content array
           }],
         };
       } catch (error: any) {

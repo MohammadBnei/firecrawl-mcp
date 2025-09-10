@@ -55,9 +55,9 @@ describe('Firecrawl MCP batchScrape Tool E2E Test (Live API)', () => {
     });
 
     expect(result.content[0].type).toBe("text");
-    const parsedContent = JSON.parse(result.content[0].text);
-    expect(parsedContent).toBeArrayOfSize(0); // Expect an empty array in the 'data' field
-    expect(result.isError).toBeUndefined();
+    // The error message is now in the text field, not an empty array
+    expect(result.content[0].text).toContain(`Failed to perform batch scrape. Details:`);
+    expect(result.isError).toBeTrue(); // Expect isError to be true for a failed call
   });
 
   it('should successfully batch scrape URLs with onlyMainContent option', async () => {

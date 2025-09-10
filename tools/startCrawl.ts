@@ -35,7 +35,7 @@ export function registerStartCrawlTool(mcpServer: McpServer, firecrawlService: F
         return {
           content: [{
             type: "text",
-            text: JSON.stringify({ jobId: id }, null, 2),
+            text: JSON.stringify({ jobId: id }, null, 2), // Re-introduce JSON.stringify and content array
           }],
         };
       } catch (error) {

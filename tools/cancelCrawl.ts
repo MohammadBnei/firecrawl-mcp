@@ -24,7 +24,7 @@ export function registerCancelCrawlTool(mcpServer: McpServer, firecrawlService: 
         return {
           content: [{
             type: "text",
-            text: JSON.stringify({ success: ok, message: ok ? "Crawl job cancelled." : "Failed to cancel crawl job." }, null, 2),
+            text: JSON.stringify({ success: ok, message: ok ? "Crawl job cancelled." : "Failed to cancel crawl job." }, null, 2), // Re-introduce JSON.stringify and content array
           }],
         };
       } catch (error) {

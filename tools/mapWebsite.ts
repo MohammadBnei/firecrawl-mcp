@@ -30,7 +30,7 @@ export function registerMapWebsiteTool(mcpServer: McpServer, firecrawlService: F
         return {
           content: [{
             type: "text",
-            text: JSON.stringify(mappedData, null, 2),
+            text: JSON.stringify(mappedData, null, 2), // Re-introduce JSON.stringify and content array
           }],
         };
       } catch (error) {

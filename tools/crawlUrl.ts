@@ -41,7 +41,7 @@ export function registerCrawlUrlTool(mcpServer: McpServer, firecrawlService: Fir
         return {
           content: [{
             type: "text",
-            text: JSON.stringify(crawledData, null, 2),
+            text: JSON.stringify(crawledData, null, 2), // Re-introduce JSON.stringify and content array
           }],
         };
       }

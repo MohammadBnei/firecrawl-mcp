@@ -28,7 +28,7 @@ export function registerCheckCrawlStatusTool(mcpServer: McpServer, firecrawlServ
         return {
           content: [{
             type: "text",
-            text: JSON.stringify(status, null, 2),
+            text: JSON.stringify(status, null, 2), // Re-introduce JSON.stringify and content array
           }],
         };
       } catch (error) {

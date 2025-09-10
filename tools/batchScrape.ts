@@ -122,7 +122,7 @@ export function registerBatchScrapeTool(mcpServer: McpServer, firecrawlService: 
 
         const options: any = {
           urls: urls,
-          scrapeOptions, // Spread scrapeOptions directly
+          ...scrapeOptions, // Spread scrapeOptions directly
           webhook,
           maxConcurrency,
           ignoreInvalidURLs,
@@ -134,7 +134,7 @@ export function registerBatchScrapeTool(mcpServer: McpServer, firecrawlService: 
         return {
           content: [{
             type: "text",
-            text: JSON.stringify(batchScrapedResult.data), // Extract the 'data' array
+            text: JSON.stringify(batchScrapedResult.data || []), // Re-introduce JSON.stringify and content array
           }],
         };
       } catch (error: any) {
