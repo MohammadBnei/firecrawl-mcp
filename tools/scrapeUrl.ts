@@ -14,10 +14,10 @@ export function registerScrapeUrlTool(mcpServer: McpServer, firecrawlService: Fi
     {
       title: "Scrape URL",
       description: "Scrapes content from a given URL using Firecrawl.",
-      inputSchema: z.object({
-        url: z.string().url("Invalid URL format"),
-        options: z.object({}).optional(), // Re-added options with a simpler empty object schema
-      }),
+      inputSchema: {
+        url: z.string(),
+        options: z.object({}).optional(),
+      },
     },
     async ({ url, options }) => { // Re-added options to destructuring
       try {
