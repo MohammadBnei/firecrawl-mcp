@@ -1,0 +1,53 @@
+{
+  "name": "ddg-search",
+  "version": "0.0.1",
+  "description": "Microservice used to manage words.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MohammadBnei/ddg-search"
+  },
+  "keywords": [
+    "go",
+    "search",
+    "duckduckgo"
+  ],
+  "author": "Mohammad-Amine BANAEI",
+  "license": "DWTFYW",
+  "scripts": {
+    "release": "release-it"
+  },
+  "release-it": {
+    "$schema": "https://unpkg.com/release-it@19/schema/release-it.json",
+    "git": {
+      "commitMessage": "chore: release v${version}"
+    },
+    "github": {
+      "release": true
+    },
+    "npm": {
+      "publish": false
+    },
+    "plugins": {
+      "@release-it/conventional-changelog": {
+        "preset": {
+          "name": "angular"
+        },
+        "infile": "CHANGELOG.md"
+      }
+    }
+  },
+  "devDependencies": {
+    "@release-it/conventional-changelog": "^10.0.1",
+    "release-it": "^19.0.4",
+    "@types/bun": "latest"
+  },
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.5"
+  }
+}

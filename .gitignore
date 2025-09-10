@@ -1,0 +1,7 @@
+.aider*
+.env
+.DS_Store
+*.log
+/tmp
+.env
+node_modules
