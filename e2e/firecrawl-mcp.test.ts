@@ -8,7 +8,6 @@ const E2E_TEST_PORT = 8081; // Use a different port to avoid conflicts
 process.env.PORT = E2E_TEST_PORT.toString();
 // Ensure FIRECRAWL_BASE_URL is set in your test environment or .env file
 // For example: FIRECRAWL_BASE_URL=http://localhost:3000
-// For example: FIRECRAWL_API_KEY=fc-your-api-key (if required by your Firecrawl instance)
 
 describe('Firecrawl MCP E2E Test', () => {
   let serverUrl: string;
