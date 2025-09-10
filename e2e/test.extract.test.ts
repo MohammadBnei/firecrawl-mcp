@@ -81,6 +81,8 @@ describe('Firecrawl MCP extract Tool E2E Test (Live API)', () => {
       arguments: { html: testHtml, schema: schema, extractionPrompt: "Extract product details." },
     });
 
+    console.log({result: JSON.stringify(result)});
+    
     expect(result.content[0].type).toBe("text");
     const extractedData = JSON.parse(result.content[0].text);
     expect(extractedData).toBeObject();

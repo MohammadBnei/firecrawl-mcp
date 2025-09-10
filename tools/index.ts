@@ -1,6 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { FirecrawlService } from "../service/firecrawl";
-import { registerScrapeUrlTool } from "./firecrawl"; // Renamed from firecrawl.ts to scrapeUrl.ts conceptually
 import { registerCrawlUrlTool } from "./crawlUrl";
 import { registerStartCrawlTool } from "./startCrawl";
 import { registerCheckCrawlStatusTool } from "./checkCrawlStatus";
@@ -9,6 +8,7 @@ import { registerMapWebsiteTool } from "./mapWebsite";
 import { registerBatchScrapeTool } from "./batchScrape";
 import { registerSearchTool } from "./search";
 import { registerExtractTool } from "./extract"; // Import the new extract tool
+import { registerScrapeUrlTool } from "./scrapeUrl";
 
 /**
  * Registers all Firecrawl-related tools with the MCP server.

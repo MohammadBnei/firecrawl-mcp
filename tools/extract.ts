@@ -15,35 +15,17 @@ export function registerExtractTool(mcpServer: McpServer, firecrawlService: Fire
       title: "Extract Structured Data",
       description: "Extracts structured data from a given URL or HTML content based on a provided JSON schema.",
       inputSchema: {
-        url: z.string().url("Invalid URL format").optional(),
+        urls: z.array(z.string()).min(1, "At least one URL is required")z.string().describe("An array of one or more URLs. Supports wildcards (/*) for broader crawling.").url("Invalid URL format").optional(),
         html: z.string().min(1, "HTML content cannot be empty").optional(),
-        schema: z.record(z.any(), "Schema must be a valid JSON object").describe("A JSON schema object that defines the structure of the data to be extracted."),
-        extractionPrompt: z.string().optional().describe("An optional prompt to guide the extraction process."),
+        schema: z.record(z.any()).describe("A JSON schema object that defines the structure of the data to be extracted."),
+        enableWebSearch: z.boolean().default(false).optional().describe("When true, extraction can follow links outside the specified domain."),
+        prompt: z.string().optional().describe("An optional prompt to guide the extraction process."),
       },
     },
-    async ({ url, html, schema, extractionPrompt }) => {
-      if (!url && !html) {
-        return {
-          content: [{
-            type: "text",
-            text: "Either 'url' or 'html' must be provided for extraction.",
-          }],
-          isError: true,
-        };
-      }
-      if (url && html) {
-        return {
-          content: [{
-            type: "text",
-            text: "Only one of 'url' or 'html' can be provided for extraction, not both.",
-          }],
-          isError: true,
-        };
-      }
-
+    async ({ urls, html, schema, prompt }) => {
       try {
-        console.log(`MCP Tool 'extract' called for ${url ? `URL: ${url}` : 'HTML content'}`);
-        const extractedData = await firecrawlService.extract({ url, html, schema, extractionPrompt });
+        console.log(`MCP Tool 'extract' called for ${urls.join(', ')}`);
+        const extractedData = await firecrawlService.extract({ url, html, schema, prompt });
         return {
           content: [{
             type: "text",

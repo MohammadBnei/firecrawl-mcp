@@ -35,8 +35,10 @@ describe('Firecrawl MCP Search Tool E2E Test (Live API)', () => {
     const query = "Firecrawl API";
     const result = await mcpClient.callTool({
       name: "search",
-      arguments: { query: query, limit: 1 },
+      arguments: { query: query, limit: 1, sources: [{ type: "web" }] },
     });
+
+    console.log({ result: JSON.stringify(result) });
 
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
