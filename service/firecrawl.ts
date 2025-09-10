@@ -37,6 +37,22 @@ export class FirecrawlService {
   }
 
   /**
+   * Crawls a website and waits for completion, returning all scraped data.
+   * @param url The URL to crawl.
+   * @param options Optional crawl parameters.
+   * @returns The crawled data.
+   */
+  async crawlUrl(url: string, options?: any): Promise<any> {
+    try {
+      const result = await this.firecrawl.crawl(url, options);
+      return result;
+    } catch (error) {
+      console.error(`Error crawling URL ${url}:`, error);
+      throw new Error(`Failed to crawl URL: ${url}. Details: ${error.message}`);
+    }
+  }
+
+  /**
    * Starts a crawl job for a given URL.
    * @param url The starting URL for the crawl.
    * @param options Optional crawl parameters (e.g., limit, excludePaths).
@@ -78,6 +94,13 @@ export class FirecrawlService {
       const ok = await this.firecrawl.cancelCrawl(crawlId);
       return ok;
     } catch (error) {
+      // Firecrawl API might return an error if job not found, or just false.
+      // We should only re-throw if it's a true unexpected error.
+      // For "Job not found" or similar, we can return false.
+      if (error.message && error.message.includes("Job not found")) {
+        console.warn(`Crawl job ${crawlId} not found for cancellation.`);
+        return false;
+      }
       console.error(`Error cancelling crawl for ID ${crawlId}:`, error);
       throw new Error(`Failed to cancel crawl for ID: ${crawlId}. Details: ${error.message}`);
     }

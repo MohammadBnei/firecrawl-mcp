@@ -15,35 +15,10 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Scrape URL",
       description: "Scrapes content from a given URL using Firecrawl. Returns content in markdown, html, or raw text.",
-      inputSchema:{
+      inputSchema: z.object({
         url: z.string().url("Invalid URL format"),
-        options: z.object({
-          formats: z.array(z.enum(["markdown", "html", "raw"])).optional(),
-          pageOptions: z.object({
-            onlyMainContent: z.boolean().optional(),
-            includeAllHtml: z.boolean().optional(),
-            includeRawHtml: z.boolean().optional(),
-            includeHtml: z.boolean().optional(),
-            includeMarkdown: z.boolean().optional(),
-            includeText: z.boolean().optional(),
-          }).optional(),
-          extractorOptions: z.object({
-            mode: z.enum(["llm-extraction", "xpath", "css"]).optional(),
-            extractionSchema: z.record(z.any()).optional(), // JSON schema for extraction
-            extractor: z.string().optional(), // XPath or CSS selector
-          }).optional(),
-          screenshotOptions: z.object({
-            url: z.string().url().optional(),
-            fullPage: z.boolean().optional(),
-            width: z.number().int().positive().optional(),
-            height: z.number().int().positive().optional(),
-            quality: z.number().int().min(0).max(100).optional(),
-            type: z.enum(["jpeg", "png", "webp"]).optional(),
-            omitBackground: z.boolean().optional(),
-            encoding: z.enum(["base64", "binary"]).optional(),
-          }).optional(),
-        }).optional(),
-      },
+        options: z.object({}).optional(), // Simplified schema
+      }),
     },
     async ({ url, options }) => {
       try {
@@ -74,52 +49,10 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Crawl URL",
       description: "Crawls a website and waits for completion, returning all scraped data.",
-      inputSchema: {
+      inputSchema: z.object({
         url: z.string().url("Invalid URL format"),
-        options: z.object({
-          limit: z.number().int().positive().optional(),
-          excludes: z.array(z.string()).optional(),
-          includes: z.array(z.string()).optional(),
-          maxDepth: z.number().int().positive().optional(),
-          allowList: z.array(z.string()).optional(),
-          denyList: z.array(z.string()).optional(),
-          returnOnlyUrls: z.boolean().optional(),
-          // scrapeOptions are the same as for scrapeUrl
-          scrapeOptions: z.object({
-            formats: z.array(z.enum(["markdown", "html", "raw"])).optional(),
-            pageOptions: z.object({
-              onlyMainContent: z.boolean().optional(),
-              includeAllHtml: z.boolean().optional(),
-              includeRawHtml: z.boolean().optional(),
-              includeHtml: z.boolean().optional(),
-              includeMarkdown: z.boolean().optional(),
-              includeText: z.boolean().optional(),
-            }).optional(),
-            extractorOptions: z.object({
-              mode: z.enum(["llm-extraction", "xpath", "css"]).optional(),
-              extractionSchema: z.record(z.any()).optional(),
-              extractor: z.string().optional(),
-            }).optional(),
-            screenshotOptions: z.object({
-              url: z.string().url().optional(),
-              fullPage: z.boolean().optional(),
-              width: z.number().int().positive().optional(),
-              height: z.number().int().positive().optional(),
-              quality: z.number().int().min(0).max(100).optional(),
-              type: z.enum(["jpeg", "png", "webp"]).optional(),
-              omitBackground: z.boolean().optional(),
-              encoding: z.enum(["base64", "binary"]).optional(),
-            }).optional(),
-          }).optional(),
-          // Pagination options
-          autoPaginate: z.boolean().optional(),
-          maxPages: z.number().int().positive().optional(),
-          maxResults: z.number().int().positive().optional(),
-          maxWaitTime: z.number().int().positive().optional(),
-          pollInterval: z.number().int().positive().optional(),
-          timeout: z.number().int().positive().optional(),
-        }).optional(),
-      },
+        options: z.object({}).optional(), // Simplified schema
+      }),
     },
     async ({ url, options }) => {
       try {
@@ -150,44 +83,10 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Start Crawl Job",
       description: "Starts a crawl job without waiting for completion, returning a job ID.",
-      inputSchema: {
+      inputSchema: z.object({
         url: z.string().url("Invalid URL format"),
-        options: z.object({
-          limit: z.number().int().positive().optional(),
-          excludes: z.array(z.string()).optional(),
-          includes: z.array(z.string()).optional(),
-          maxDepth: z.number().int().positive().optional(),
-          allowList: z.array(z.string()).optional(),
-          denyList: z.array(z.string()).optional(),
-          returnOnlyUrls: z.boolean().optional(),
-          scrapeOptions: z.object({
-            formats: z.array(z.enum(["markdown", "html", "raw"])).optional(),
-            pageOptions: z.object({
-              onlyMainContent: z.boolean().optional(),
-              includeAllHtml: z.boolean().optional(),
-              includeRawHtml: z.boolean().optional(),
-              includeHtml: z.boolean().optional(),
-              includeMarkdown: z.boolean().optional(),
-              includeText: z.boolean().optional(),
-            }).optional(),
-            extractorOptions: z.object({
-              mode: z.enum(["llm-extraction", "xpath", "css"]).optional(),
-              extractionSchema: z.record(z.any()).optional(),
-              extractor: z.string().optional(),
-            }).optional(),
-            screenshotOptions: z.object({
-              url: z.string().url().optional(),
-              fullPage: z.boolean().optional(),
-              width: z.number().int().positive().optional(),
-              height: z.number().int().positive().optional(),
-              quality: z.number().int().min(0).max(100).optional(),
-              type: z.enum(["jpeg", "png", "webp"]).optional(),
-              omitBackground: z.boolean().optional(),
-              encoding: z.enum(["base64", "binary"]).optional(),
-            }).optional(),
-          }).optional(),
-        }).optional(),
-      },
+        options: z.object({}).optional(), // Simplified schema
+      }),
     },
     async ({ url, options }) => {
       try {
@@ -218,15 +117,10 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Check Crawl Status",
       description: "Checks the status of a previously started crawl job.",
-      inputSchema: {
+      inputSchema: z.object({
         crawlId: z.string().min(1, "Crawl ID cannot be empty"),
-        options: z.object({
-          autoPaginate: z.boolean().optional(),
-          maxPages: z.number().int().positive().optional(),
-          maxResults: z.number().int().positive().optional(),
-          maxWaitTime: z.number().int().positive().optional(),
-        }).optional(),
-      },
+        options: z.object({}).optional(),
+      }),
     },
     async ({ crawlId, options }) => {
       try {
@@ -257,9 +151,9 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Cancel Crawl Job",
       description: "Cancels a running crawl job.",
-      inputSchema: {
+      inputSchema: z.object({
         crawlId: z.string().min(1, "Crawl ID cannot be empty"),
-      },
+      }),
     },
     async ({ crawlId }) => {
       try {
@@ -290,17 +184,10 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Map Website",
       description: "Maps a website to get its links and structure.",
-      inputSchema: {
+      inputSchema: z.object({
         url: z.string().url("Invalid URL format"),
-        options: z.object({
-          limit: z.number().int().positive().optional(),
-          excludes: z.array(z.string()).optional(),
-          includes: z.array(z.string()).optional(),
-          maxDepth: z.number().int().positive().optional(),
-          allowList: z.array(z.string()).optional(),
-          denyList: z.array(z.string()).optional(),
-        }).optional(),
-      },
+        options: z.object({}).optional(), // Simplified schema
+      }),
     },
     async ({ url, options }) => {
       try {
@@ -331,43 +218,10 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Batch Scrape URLs",
       description: "Performs a batch scrape of multiple URLs.",
-      inputSchema: {
+      inputSchema: z.object({
         urls: z.array(z.string().url("Invalid URL format in array")).min(1, "At least one URL is required"),
-        options: z.object({
-          // scrapeOptions are the same as for scrapeUrl
-          scrapeOptions: z.object({
-            formats: z.array(z.enum(["markdown", "html", "raw"])).optional(),
-            pageOptions: z.object({
-              onlyMainContent: z.boolean().optional(),
-              includeAllHtml: z.boolean().optional(),
-              includeRawHtml: z.boolean().optional(),
-              includeHtml: z.boolean().optional(),
-              includeMarkdown: z.boolean().optional(),
-              includeText: z.boolean().optional(),
-            }).optional(),
-            extractorOptions: z.object({
-              mode: z.enum(["llm-extraction", "xpath", "css"]).optional(),
-              extractionSchema: z.record(z.any()).optional(),
-              extractor: z.string().optional(),
-            }).optional(),
-            screenshotOptions: z.object({
-              url: z.string().url().optional(),
-              fullPage: z.boolean().optional(),
-              width: z.number().int().positive().optional(),
-              height: z.number().int().positive().optional(),
-              quality: z.number().int().min(0).max(100).optional(),
-              type: z.enum(["jpeg", "png", "webp"]).optional(),
-              omitBackground: z.boolean().optional(),
-              encoding: z.enum(["base64", "binary"]).optional(),
-            }).optional(),
-          }).optional(),
-          // Pagination options
-          autoPaginate: z.boolean().optional(),
-          maxPages: z.number().int().positive().optional(),
-          maxResults: z.number().int().positive().optional(),
-          maxWaitTime: z.number().int().positive().optional(),
-        }).optional(),
-      },
+        options: z.object({}).optional(), // Simplified schema
+      }),
     },
     async ({ urls, options }) => {
       try {
