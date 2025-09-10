@@ -13,7 +13,7 @@ ifneq (,$(wildcard ./.env))
 	export $(shell sed 's/=.*//' .env)
 endif
 
-.PHONY: all build test clean tidy lint dev docker-build docker-run
+.PHONY: all build test clean tidy lint dev docker-build docker-run e2e-test
 
 all: tidy lint build test
 
@@ -27,6 +27,11 @@ test:
 
 test-ci:
 	$(BUNRUN) test --coverage # Assuming Bun test has coverage option and npm script passes args
+
+e2e-test:
+	@echo "Running E2E tests. Ensure a Firecrawl instance is running and accessible via FIRECRAWL_BASE_URL."
+	@echo "Example: FIRECRAWL_BASE_URL=http://localhost:3000 bun test e2e/firecrawl-mcp.test.ts"
+	$(BUNTEST) e2e/firecrawl-mcp.test.ts --timeout 60000 # Increased timeout for E2E tests
 
 clean:
 	rm -rf node_modules # Clean Bun/Node modules

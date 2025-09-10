@@ -1,18 +1,17 @@
-import { serve } from "bun";
+import { serve, Server } from "bun";
 import { ModelContextProtocol } from "@modelcontextprotocol/sdk";
+import { FirecrawlService } from "./service/firecrawl"; // Import FirecrawlService
 
 // Environment variables
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 8080;
 const FIRECRAWL_BASE_URL = process.env.FIRECRAWL_BASE_URL || "http://localhost:3000";
 const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY; // Optional
 
-console.log(`Starting Firecrawl MCP server on port ${PORT}`);
-console.log(`Firecrawl Base URL: ${FIRECRAWL_BASE_URL}`);
-if (FIRECRAWL_API_KEY) {
-  console.log("Firecrawl API Key provided.");
-} else {
-  console.log("No Firecrawl API Key provided. Ensure your Firecrawl instance doesn't require one or set FIRECRAWL_API_KEY.");
-}
+// Initialize FirecrawlService
+const firecrawlService = new FirecrawlService({
+  baseUrl: FIRECRAWL_BASE_URL,
+  apiKey: FIRECRAWL_API_KEY,
+});
 
 // Initialize MCP SDK
 const mcp = new ModelContextProtocol({
@@ -28,30 +27,32 @@ const handleHealthCheck = () => {
 // Main MCP endpoint handler
 const handleMCPRequest = async (request: Request) => {
   try {
-    // Here you would parse the MCP request,
-    // interact with the Firecrawl API based on the request,
-    // and then format the response according to MCP specifications.
+    // For this e2e test, we'll simulate a simple scrape request
+    // In a real MCP, you'd parse the MCP request body to determine the action
+    // and parameters (e.g., URL to scrape).
 
-    // Placeholder for Firecrawl interaction:
-    // Example: If the MCP request is to scrape a URL, you'd call Firecrawl here.
-    // const firecrawlResponse = await fetch(`${FIRECRAWL_BASE_URL}/api/v1/scrape`, {
-    //   method: 'POST',
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     ...(FIRECRAWL_API_KEY && { 'X-Api-Key': FIRECRAWL_API_KEY }),
-    //   },
-    //   body: JSON.stringify({ url: "https://example.com" }), // Example URL
-    // });
-    // const firecrawlData = await firecrawlResponse.json();
+    // Example: Assume the MCP request body contains a 'url' field for scraping
+    const requestBody = await request.json();
+    const urlToScrape = requestBody.url || "https://www.firecrawl.dev"; // Default for testing
 
-    // For now, just return a placeholder MCP response
+    if (!urlToScrape) {
+      return new Response(JSON.stringify({ error: "Missing 'url' in MCP request body" }), {
+        headers: { "Content-Type": "application/json" },
+        status: 400,
+      });
+    }
+
+    console.log(`MCP Request: Scraping URL: ${urlToScrape}`);
+    const firecrawlResult = await firecrawlService.scrapeUrl(urlToScrape, {
+      formats: ['markdown', 'html'], // Example options
+    });
+
     const mcpResponse = {
       status: "success",
-      message: "Firecrawl MCP is running. Implement Firecrawl API calls here.",
-      // Add actual MCP data based on the request and Firecrawl response
+      message: `Scraped URL: ${urlToScrape}`,
       data: {
         firecrawlBaseUrl: FIRECRAWL_BASE_URL,
-        // firecrawlResult: firecrawlData, // Uncomment when Firecrawl integration is active
+        scrapedData: firecrawlResult,
       }
     };
 
@@ -68,25 +69,49 @@ const handleMCPRequest = async (request: Request) => {
   }
 };
 
-// Start the HTTP server
-serve({
+// Server configuration
+const serverConfig = {
   port: PORT,
-  fetch(request) {
+  fetch(request: Request) {
     const url = new URL(request.url);
 
     if (url.pathname === "/health") {
       return handleHealthCheck();
     }
 
-    // All MCP interactions typically happen on a single endpoint, e.g., /mcp
-    if (url.pathname === "/mcp") {
+    if (url.pathname === "/mcp" && request.method === "POST") { // Assuming MCP requests are POST to /mcp
       return handleMCPRequest(request);
     }
 
     return new Response("Not Found", { status: 404 });
   },
-  error(error) {
+  error(error: Error) {
     console.error("Server error:", error);
     return new Response("Internal Server Error", { status: 500 });
   },
-});
+};
+
+let server: Server | null = null;
+
+// Function to start the server
+export const startServer = (): Server => {
+  if (!server) {
+    server = serve(serverConfig);
+    console.log(`Firecrawl MCP server listening on ${server.url}`);
+  }
+  return server;
+};
+
+// Function to stop the server
+export const stopServer = () => {
+  if (server) {
+    server.stop();
+    server = null;
+    console.log("Firecrawl MCP server stopped.");
+  }
+};
+
+// Start the server only if this file is run directly (not imported)
+if (import.meta.main) {
+  startServer();
+}
