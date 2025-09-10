@@ -88,7 +88,7 @@ describe('Firecrawl MCP E2E Test', () => {
   afterAll(async () => {
     // Restore all mocks
     jest.restoreAllMocks(); // This restores all mocks created with jest.spyOn
-    mock.restoreAll(); // Restore all module mocks
+    mock.restore(); // Restore all module mocks
 
     // Stop the MCP server
     stopServer();
