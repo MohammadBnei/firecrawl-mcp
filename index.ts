@@ -81,6 +81,7 @@ const handleMCPRequest = async (request: Request) => {
       if (headers) {
         Object.assign(responseHeaders, headers);
       }
+      return mockResponse; // Return itself for chaining
     },
     end: (data: string) => {
       responseBody = data;
