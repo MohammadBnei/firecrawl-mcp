@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll, mock } from "bun:test";
 import { startServer, stopServer } from "../index"; // Import server control functions
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js"; // Import MCP Client
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"; // Import Client Transport
 import { FirecrawlService } from "../service/firecrawl";
 
 // Define the port for the e2e test server
@@ -24,30 +26,15 @@ const mockFirecrawlService = {
   }),
 };
 
-// Re-initialize McpServer with the mocked FirecrawlService for testing tool logic
-// This requires exposing the mcpServer instance or its tool handlers from index.ts
-// For simplicity in E2E, we'll directly test the tool's handler if possible,
-// or ensure the main server uses the mocked service.
-// For now, we'll assume the `index.ts` setup will use the mocked service
-// if `FirecrawlService` is mocked globally or passed in.
-// A more robust solution would involve dependency injection for `FirecrawlService` into `index.ts`.
-
 describe('Firecrawl MCP E2E Test', () => {
   let serverUrl: string;
-  let mcpServerInstance: McpServer; // To hold the MCP server instance from index.ts
+  let mcpClient: Client; // MCP Client instance
 
   beforeAll(async () => {
     // Temporarily override the FirecrawlService import for testing
-    // This is a hacky way for E2E. A proper DI would be better.
-    // For now, we'll just ensure the mock is available if the service is instantiated.
-    // In a real scenario, you'd pass the mock service to the server constructor.
-    // Since `index.ts` directly imports and instantiates, we'll rely on `bun:test`'s module mocking.
     mock.module("../service/firecrawl", () => ({
-      FirecrawlService: mock(() => mockFirecrawlService), // Corrected: use mock() directly
+      FirecrawlService: mock(() => mockFirecrawlService),
     }));
-
-    const { mcpServer } = await import("../index"); // Import the mcpServer instance
-    mcpServerInstance = mcpServer;
 
     // Start the MCP server before all tests
     const server = startServer();
@@ -56,12 +43,27 @@ describe('Firecrawl MCP E2E Test', () => {
 
     // Give the server a moment to fully start
     await new Promise(resolve => setTimeout(resolve, 1000));
+
+    // Initialize MCP Client and connect to the server
+    mcpClient = new Client({
+      name: "e2e-test-client",
+      version: "1.0.0",
+    });
+    const transport = new StreamableHTTPClientTransport(new URL(`${serverUrl}mcp`));
+    await mcpClient.connect(transport);
+    console.log("E2E Test: MCP client connected.");
   });
 
-  afterAll(() => {
+  afterAll(async () => {
     // Stop the MCP server after all tests
     stopServer();
     console.log("E2E Test: MCP server stopped.");
+
+    // Disconnect MCP client
+    if (mcpClient) {
+      await mcpClient.disconnect();
+      console.log("E2E Test: MCP client disconnected.");
+    }
   });
 
   it('should return OK for health check endpoint', async () => {
@@ -70,19 +72,14 @@ describe('Firecrawl MCP E2E Test', () => {
     expect(await response.text()).toBe('OK');
   });
 
-  it('should successfully scrape a URL via the scrapeUrl tool handler', async () => {
+  it('should successfully scrape a URL via the MCP client', async () => {
     const testUrl = "https://www.firecrawl.dev/blog";
 
-    // Directly call the tool's handler function
-    // This requires accessing the internal tool handler, which might not be directly exposed.
-    // A better way is to use the MCP client SDK to interact with the server.
-    // For E2E, we'll simulate the tool call directly.
-    const toolHandler = mcpServerInstance['tool'].
-    
-
-    expect(toolHandler).toBeDefined();
-
-    const result = await toolHandler({ url: testUrl, options: {} });
+    // Call the 'scrapeUrl' tool using the MCP client
+    const result = await mcpClient.callTool({
+      name: "scrapeUrl",
+      arguments: { url: testUrl, options: {} },
+    });
 
     expect(mockFirecrawlService.scrapeUrl).toHaveBeenCalledWith(testUrl, {});
     expect(result.content[0].type).toBe("text");
@@ -93,17 +90,26 @@ describe('Firecrawl MCP E2E Test', () => {
     expect(result.isError).toBeUndefined();
   });
 
-  it('should return an error for an invalid URL via the scrapeUrl tool handler', async () => {
+  it('should return an error for an invalid URL via the MCP client', async () => {
     const invalidUrl = "https://invalid.url";
 
-    const toolHandler = mcpServerInstance['tool'].get('scrapeUrl')?.handler;
-    expect(toolHandler).toBeDefined();
-
-    const result = await toolHandler({ url: invalidUrl });
+    // Call the 'scrapeUrl' tool using the MCP client
+    const result = await mcpClient.callTool({
+      name: "scrapeUrl",
+      arguments: { url: invalidUrl },
+    });
 
     expect(mockFirecrawlService.scrapeUrl).toHaveBeenCalledWith(invalidUrl, undefined);
     expect(result.content[0].type).toBe("text");
     expect(result.content[0].text).toContain(`Failed to scrape URL: ${invalidUrl}. Details: Mocked scrape error: Invalid URL`);
     expect(result.isError).toBeTrue();
+  });
+
+  it('should list available tools', async () => {
+    const tools = await mcpClient.listTools();
+    expect(tools).toBeArrayOfSize(1);
+    expect(tools[0].name).toBe("scrapeUrl");
+    expect(tools[0].title).toBe("Scrape URL");
+    expect(tools[0].description).toBe("Scrapes content from a given URL using Firecrawl.");
   });
 });
