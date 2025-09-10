@@ -5,7 +5,7 @@ import FirecrawlApp from '@mendable/firecrawl-js';
 // Mock the FirecrawlApp module
 // We'll mock the default export (the class constructor)
 const mockFirecrawlAppInstance = {
-  scrape: mock((url, options) => { // Changed to mock()
+  scrape: mock((url, options) => {
     if (url === 'https://example.com/success') {
       return Promise.resolve([{ url, content: 'mocked content', ...options }]);
     }
@@ -14,7 +14,7 @@ const mockFirecrawlAppInstance = {
     }
     return Promise.resolve([]);
   }),
-  startCrawl: mock((url, options) => { // Changed to mock()
+  startCrawl: mock((url, options) => {
     if (url === 'https://example.com/crawl-success') {
       return Promise.resolve({ id: 'mock-crawl-id-123', url, ...options });
     }
@@ -23,7 +23,7 @@ const mockFirecrawlAppInstance = {
     }
     return Promise.resolve({ id: 'mock-crawl-id-default' });
   }),
-  getCrawlStatus: mock((id, options) => { // Changed to mock()
+  getCrawlStatus: mock((id, options) => {
     if (id === 'mock-crawl-id-123') {
       return Promise.resolve({ status: 'completed', data: [{ url: 'crawled.com', content: 'crawled' }], ...options });
     }
@@ -32,7 +32,7 @@ const mockFirecrawlAppInstance = {
     }
     return Promise.resolve({ status: 'pending' });
   }),
-  cancelCrawl: mock((id) => { // Changed to mock()
+  cancelCrawl: mock((id) => {
     if (id === 'mock-crawl-id-cancel-success') {
       return Promise.resolve(true);
     }
@@ -41,7 +41,7 @@ const mockFirecrawlAppInstance = {
     }
     return Promise.resolve(false);
   }),
-  map: mock((url, options) => { // Changed to mock()
+  map: mock((url, options) => {
     if (url === 'https://example.com/map-success') {
       return Promise.resolve({ url, links: ['link1', 'link2'], ...options });
     }
@@ -50,7 +50,7 @@ const mockFirecrawlAppInstance = {
     }
     return Promise.resolve({ links: [] });
   }),
-  batchScrape: mock((urls, options) => { // Changed to mock()
+  batchScrape: mock((urls, options) => {
     if (urls.includes('https://example.com/batch-error')) {
       return Promise.reject(new Error('Batch scrape failed'));
     }
@@ -61,7 +61,7 @@ const mockFirecrawlAppInstance = {
 // Mock the constructor of FirecrawlApp
 mock.module('@mendable/firecrawl-js', () => {
   return {
-    default: mock(() => mockFirecrawlAppInstance), // Changed to mock()
+    default: mock(() => mockFirecrawlAppInstance),
   };
 });
 
@@ -69,8 +69,15 @@ describe('FirecrawlService', () => {
   let firecrawlService: FirecrawlService;
 
   beforeEach(() => {
-    // Reset mocks before each test
-    mock.resetAllMocks();
+    // Clear mock calls before each test
+    mockFirecrawlAppInstance.scrape.mockClear();
+    mockFirecrawlAppInstance.startCrawl.mockClear();
+    mockFirecrawlAppInstance.getCrawlStatus.mockClear();
+    mockFirecrawlAppInstance.cancelCrawl.mockClear();
+    mockFirecrawlAppInstance.map.mockClear();
+    mockFirecrawlAppInstance.batchScrape.mockClear();
+    (FirecrawlApp as unknown as ReturnType<typeof mock>).mockClear(); // Clear calls on the constructor mock
+
     // Re-initialize the service to get a fresh mock instance
     firecrawlService = new FirecrawlService({
       apiKey: 'test-api-key',
