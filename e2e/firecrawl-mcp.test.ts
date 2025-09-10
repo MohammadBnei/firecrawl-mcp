@@ -49,7 +49,9 @@ describe('Firecrawl MCP E2E Test', () => {
       name: "e2e-test-client",
       version: "1.0.0",
     });
-    const transport = new StreamableHTTPClientTransport(new URL(`${serverUrl}mcp`));
+    const transport = new StreamableHTTPClientTransport(new URL(`${serverUrl}mcp`), {
+      accept: "application/json, text/event-stream", // Set the required Accept header
+    });
     await mcpClient.connect(transport);
     console.log("E2E Test: MCP client connected.");
   });
