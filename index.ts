@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"; // Import M
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js"; // Import StreamableHTTPServerTransport
 import { FirecrawlService } from "./service/firecrawl"; // Import FirecrawlService
 import { z } from "zod"; // Import z for schema definition
+import pkg from "./package.json"; // Import package.json
 
 // Environment variables
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 8080;
@@ -17,8 +18,8 @@ const firecrawlService = new FirecrawlService({
 
 // Initialize MCP Server
 const mcpServer = new McpServer({
-  name: "firecrawl-mcp",
-  version: "1.0.0",
+  name: pkg.name, // Use name from package.json
+  version: pkg.version, // Use version from package.json
   // Add capabilities if needed, e.g., tools, resources, prompts
   capabilities: {
     tools: {},
