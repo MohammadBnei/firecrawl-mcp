@@ -1,78 +1,30 @@
-import { describe, it, expect, beforeAll, afterAll, jest, mock } from "bun:test"; // Import mock
+import { describe, it, expect, beforeAll, afterAll, jest } from "bun:test";
 import { startServer, stopServer } from "../index";
 import { Client } from "@modelcontextprotocol/sdk/client";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import FirecrawlApp from '@mendable/firecrawl-js'; // Import FirecrawlApp directly
 
 // Define the port for the e2e test server
-const E2E_TEST_PORT = process.env.PORT || 7009;
+const E2E_TEST_PORT = process.env.PORT ? parseInt(process.env.PORT) : 7009;
 
-describe('Firecrawl MCP E2E Test', () => {
+// Set a global test timeout for E2E tests (e.g., 30 seconds)
+// Real API calls can take time. Adjust as needed.
+jest.setTimeout(30000);
+
+describe('Firecrawl MCP E2E Test (Live API)', () => {
   let serverUrl: string;
   let mcpClient: Client;
-  let firecrawlAppMock: jest.Mock<FirecrawlApp>; // Type for the mocked FirecrawlApp instance
 
   beforeAll(async () => {
-    // Mock the FirecrawlApp constructor using mock.module
-    mock.module('@mendable/firecrawl-js', () => {
-      const FirecrawlAppConstructorMock = jest.fn(() => {
-        firecrawlAppMock = {
-          scrape: jest.fn(async (url: string, options?: any) => {
-            if (url === "https://www.firecrawl.dev/blog") {
-              return [{ url, content: "Mocked blog content", ...options }];
-            }
-            if (url === "https://invalid.url") {
-              throw new Error("Mocked scrape error: Invalid URL from FirecrawlApp");
-            }
-            return [];
-          }),
-          crawl: jest.fn(async (url: string, options?: any) => {
-            if (url === "https://www.firecrawl.dev/docs") {
-              return [{ url, content: "Mocked crawled doc 1" }, { url: `${url}/page2`, content: "Mocked crawled doc 2" }];
-            }
-            throw new Error("Mocked crawl error from FirecrawlApp");
-          }),
-          startCrawl: jest.fn(async (url: string, options?: any) => {
-            if (url === "https://www.firecrawl.dev/start") {
-              return { id: "mock-crawl-id-123" };
-            }
-            throw new Error("Mocked startCrawl error from FirecrawlApp");
-          }),
-          getCrawlStatus: jest.fn(async (crawlId: string, options?: any) => {
-            if (crawlId === "mock-crawl-id-123") {
-              return { status: "completed", data: [{ url: "mocked.com/data", content: "Mocked crawl data" }] };
-            }
-            throw new Error("Mocked getCrawlStatus error: ID not found from FirecrawlApp");
-          }),
-          cancelCrawl: jest.fn(async (crawlId: string) => {
-            if (crawlId === "mock-crawl-id-123") {
-              return true;
-            }
-            return false;
-          }),
-          map: jest.fn(async (url: string, options?: any) => {
-            if (url === "https://www.firecrawl.dev/map") {
-              return { links: ["link1", "link2"], ...options };
-            }
-            throw new Error("Mocked mapWebsite error from FirecrawlApp");
-          }),
-          batchScrape: jest.fn(async (urls: string[], options?: any) => {
-            if (urls.includes("https://www.firecrawl.dev/batch1")) {
-              return [{ url: "https://www.firecrawl.dev/batch1", content: "Batch 1 content" }];
-            }
-            throw new Error("Mocked batchScrape error from FirecrawlApp");
-          }),
-        } as unknown as FirecrawlApp;
-      });
-      return {
-        default: FirecrawlAppConstructorMock, // Mock the default export
-      };
-    });
+    // Ensure API key is present for live E2E tests
+    if (!process.env.FIRECRAWL_API_KEY) {
+      throw new Error("FIRECRAWL_API_KEY environment variable is required for live E2E tests.");
+    }
 
     // Start the MCP server
     const server = startServer();
     serverUrl = `http://localhost:${E2E_TEST_PORT}/`;
     console.log(`E2E Test: MCP server started at ${serverUrl}`);
+    // Give the server a moment to fully start
     await new Promise(resolve => setTimeout(resolve, 1000));
 
     // Initialize MCP Client
@@ -86,10 +38,6 @@ describe('Firecrawl MCP E2E Test', () => {
   });
 
   afterAll(async () => {
-    // Restore all mocks
-    jest.restoreAllMocks(); // This restores all mocks created with jest.spyOn
-    mock.restore(); // Restore all module mocks
-
     // Stop the MCP server
     stopServer();
     console.log("E2E Test: MCP server stopped.");
@@ -112,189 +60,220 @@ describe('Firecrawl MCP E2E Test', () => {
   });
 
   it('should successfully scrape a URL via the MCP client', async () => {
-    const testUrl = "https://www.firecrawl.dev/blog";
+    // Use a real, stable URL for testing
+    const testUrl = "https://www.example.com";
     const result = await mcpClient.callTool({
       name: "scrapeUrl",
-      arguments: { url: testUrl, options: {} },
+      arguments: { url: testUrl, options: { formats: ["text"] } }, // Request text format for simpler assertion
     });
-    expect(firecrawlAppMock.scrape).toHaveBeenCalledWith(testUrl, {});
+
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
     expect(parsedContent.length).toBeGreaterThan(0);
     expect(parsedContent[0].url).toBe(testUrl);
-    expect(parsedContent[0].content).toBe("Mocked blog content");
+    expect(parsedContent[0].content).toBeString(); // Content should be a string
     expect(result.isError).toBeUndefined();
   });
 
   it('should return an error for an invalid URL via the MCP client (scrapeUrl)', async () => {
-    const invalidUrl = "https://invalid.url";
+    const invalidUrl = "https://this-is-not-a-real-domain-12345.com"; // Use a URL that will definitely fail
     const result = await mcpClient.callTool({
       name: "scrapeUrl",
       arguments: { url: invalidUrl },
     });
-    expect(firecrawlAppMock.scrape).toHaveBeenCalledWith(invalidUrl, undefined);
+
     expect(result.content[0].type).toBe("text");
-    expect(result.content[0].text).toContain(`Failed to scrape URL: ${invalidUrl}. Details: Mocked scrape error: Invalid URL from FirecrawlApp`);
+    expect(result.content[0].text).toContain(`Failed to scrape URL: ${invalidUrl}. Details:`);
     expect(result.isError).toBeTrue();
   });
 
   it('should successfully crawl a URL via the MCP client', async () => {
-    const testUrl = "https://www.firecrawl.dev/docs";
+    // Use a real, small, and stable URL for crawling to avoid long test times and high costs
+    const testUrl = "https://www.example.com";
     const result = await mcpClient.callTool({
       name: "crawlUrl",
-      arguments: { url: testUrl, options: {} },
+      arguments: { url: testUrl, options: { limit: 1, scrapeOptions: { formats: ["text"] } } }, // Limit to 1 page
     });
-    expect(firecrawlAppMock.crawl).toHaveBeenCalledWith(testUrl, {});
+
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
-    expect(parsedContent.length).toBe(2);
-    expect(parsedContent[0].content).toBe("Mocked crawled doc 1");
+    expect(parsedContent.length).toBeGreaterThan(0);
+    expect(parsedContent[0].url).toBe(testUrl);
+    expect(parsedContent[0].content).toBeString();
     expect(result.isError).toBeUndefined();
   });
 
   it('should return an error for a failed crawl via the MCP client (crawlUrl)', async () => {
-    const invalidUrl = "https://failed.crawl";
+    const invalidUrl = "https://this-is-not-a-real-domain-12345.com/crawl";
     const result = await mcpClient.callTool({
       name: "crawlUrl",
-      arguments: { url: invalidUrl },
+      arguments: { url: invalidUrl, options: { limit: 1 } },
     });
-    expect(firecrawlAppMock.crawl).toHaveBeenCalledWith(invalidUrl, undefined);
+
     expect(result.content[0].type).toBe("text");
-    expect(result.content[0].text).toContain(`Failed to crawl URL: ${invalidUrl}. Details: Mocked crawl error from FirecrawlApp`);
+    expect(result.content[0].text).toContain(`Failed to crawl URL: ${invalidUrl}. Details:`);
     expect(result.isError).toBeTrue();
   });
 
   it('should successfully start a crawl job via the MCP client', async () => {
-    const testUrl = "https://www.firecrawl.dev/start";
+    const testUrl = "https://www.example.com";
     const result = await mcpClient.callTool({
       name: "startCrawl",
-      arguments: { url: testUrl },
+      arguments: { url: testUrl, options: { limit: 1 } },
     });
-    expect(firecrawlAppMock.startCrawl).toHaveBeenCalledWith(testUrl, undefined);
+
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
-    expect(parsedContent.jobId).toBe("mock-crawl-id-123");
+    expect(parsedContent.jobId).toBeString(); // Expect a job ID string
+    expect(parsedContent.jobId.length).toBeGreaterThan(0);
     expect(result.isError).toBeUndefined();
+
+    // Optionally, check the status of the started job
+    const statusResult = await mcpClient.callTool({
+      name: "checkCrawlStatus",
+      arguments: { crawlId: parsedContent.jobId },
+    });
+    expect(statusResult.isError).toBeUndefined();
+    const statusContent = JSON.parse(statusResult.content[0].text);
+    expect(statusContent.status).toBeString();
   });
 
   it('should return an error for a failed startCrawl via the MCP client', async () => {
-    const invalidUrl = "https://failed.start";
+    const invalidUrl = "https://this-is-not-a-real-domain-12345.com/start";
     const result = await mcpClient.callTool({
       name: "startCrawl",
       arguments: { url: invalidUrl },
     });
-    expect(firecrawlAppMock.startCrawl).toHaveBeenCalledWith(invalidUrl, undefined);
+
     expect(result.content[0].type).toBe("text");
-    expect(result.content[0].text).toContain(`Failed to start crawl for URL: ${invalidUrl}. Details: Mocked startCrawl error from FirecrawlApp`);
+    expect(result.content[0].text).toContain(`Failed to start crawl for URL: ${invalidUrl}. Details:`);
     expect(result.isError).toBeTrue();
   });
 
   it('should successfully check crawl status via the MCP client', async () => {
-    const crawlId = "mock-crawl-id-123";
+    // First, start a crawl to get a valid job ID
+    const startResult = await mcpClient.callTool({
+      name: "startCrawl",
+      arguments: { url: "https://www.example.com", options: { limit: 1 } },
+    });
+    const { jobId } = JSON.parse(startResult.content[0].text);
+
+    // Then, check its status
     const result = await mcpClient.callTool({
       name: "checkCrawlStatus",
-      arguments: { crawlId: crawlId },
+      arguments: { crawlId: jobId },
     });
-    expect(firecrawlAppMock.getCrawlStatus).toHaveBeenCalledWith(crawlId, undefined);
+
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
-    expect(parsedContent.status).toBe("completed");
-    expect(parsedContent.data[0].content).toBe("Mocked crawl data");
+    expect(parsedContent.status).toBeString(); // Status should be a string (e.g., "pending", "completed")
     expect(result.isError).toBeUndefined();
   });
 
-  it('should return an error for a failed checkCrawlStatus via the MCP client', async () => {
-    const invalidCrawlId = "non-existent-id";
+  it('should return an error for a non-existent crawl ID via checkCrawlStatus', async () => {
+    const nonExistentCrawlId = "non-existent-job-id-12345";
     const result = await mcpClient.callTool({
       name: "checkCrawlStatus",
-      arguments: { crawlId: invalidCrawlId },
+      arguments: { crawlId: nonExistentCrawlId },
     });
-    expect(firecrawlAppMock.getCrawlStatus).toHaveBeenCalledWith(invalidCrawlId, undefined);
+
     expect(result.content[0].type).toBe("text");
-    expect(result.content[0].text).toContain(`Failed to get crawl status for ID: ${invalidCrawlId}. Details: Mocked getCrawlStatus error: ID not found from FirecrawlApp`);
+    expect(result.content[0].text).toContain(`Failed to get crawl status for ID: ${nonExistentCrawlId}. Details:`);
     expect(result.isError).toBeTrue();
   });
 
   it('should successfully cancel a crawl job via the MCP client', async () => {
-    const crawlId = "mock-crawl-id-123";
+    // First, start a crawl to get a valid job ID
+    const startResult = await mcpClient.callTool({
+      name: "startCrawl",
+      arguments: { url: "https://www.example.com", options: { limit: 1 } },
+    });
+    const { jobId } = JSON.parse(startResult.content[0].text);
+
+    // Then, attempt to cancel it
     const result = await mcpClient.callTool({
       name: "cancelCrawl",
-      arguments: { crawlId: crawlId },
+      arguments: { crawlId: jobId },
     });
-    expect(firecrawlAppMock.cancelCrawl).toHaveBeenCalledWith(crawlId);
+
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
-    expect(parsedContent.success).toBeTrue();
+    // Firecrawl API might return true even if already completed/cancelled, or false if not found/already done.
+    // We'll check for the success property or a message indicating cancellation attempt.
+    expect(parsedContent.success).toBeBoolean();
     expect(result.isError).toBeUndefined();
   });
 
-  it('should return an error for a failed cancelCrawl via the MCP client', async () => {
-    const invalidCrawlId = "non-existent-id";
+  it('should return an error for cancelling a non-existent crawl ID', async () => {
+    const nonExistentCrawlId = "non-existent-job-id-to-cancel-12345";
     const result = await mcpClient.callTool({
       name: "cancelCrawl",
-      arguments: { crawlId: invalidCrawlId },
+      arguments: { crawlId: nonExistentCrawlId },
     });
-    expect(firecrawlAppMock.cancelCrawl).toHaveBeenCalledWith(invalidCrawlId);
+
     expect(result.content[0].type).toBe("text");
+    // The API might return success: false or an error message depending on its implementation
     const parsedContent = JSON.parse(result.content[0].text);
-    expect(parsedContent.success).toBeFalse();
+    expect(parsedContent.success).toBeFalse(); // Expect false for non-existent ID
     expect(result.isError).toBeUndefined(); // cancelCrawl returns success:false, not an error
   });
 
   it('should successfully map a website via the MCP client', async () => {
-    const testUrl = "https://www.firecrawl.dev/map";
+    const testUrl = "https://www.example.com";
     const result = await mcpClient.callTool({
       name: "mapWebsite",
-      arguments: { url: testUrl },
+      arguments: { url: testUrl, options: { limit: 1 } }, // Limit for faster test
     });
-    expect(firecrawlAppMock.map).toHaveBeenCalledWith(testUrl, undefined);
+
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
-    expect(parsedContent.links).toEqual(["link1", "link2"]);
+    expect(parsedContent.links).toBeArray();
+    expect(parsedContent.links.length).toBeGreaterThan(0);
     expect(result.isError).toBeUndefined();
   });
 
   it('should return an error for a failed mapWebsite via the MCP client', async () => {
-    const invalidUrl = "https://failed.map";
+    const invalidUrl = "https://this-is-not-a-real-domain-12345.com/map";
     const result = await mcpClient.callTool({
       name: "mapWebsite",
       arguments: { url: invalidUrl },
     });
-    expect(firecrawlAppMock.map).toHaveBeenCalledWith(invalidUrl, undefined);
+
     expect(result.content[0].type).toBe("text");
-    expect(result.content[0].text).toContain(`Failed to map website: ${invalidUrl}. Details: Mocked mapWebsite error from FirecrawlApp`);
+    expect(result.content[0].text).toContain(`Failed to map website: ${invalidUrl}. Details:`);
     expect(result.isError).toBeTrue();
   });
 
   it('should successfully batch scrape URLs via the MCP client', async () => {
-    const testUrls = ["https://www.firecrawl.dev/batch1", "https://www.firecrawl.dev/batch2"];
+    const testUrls = ["https://www.example.com", "https://www.google.com"]; // Use real, stable URLs
     const result = await mcpClient.callTool({
       name: "batchScrape",
-      arguments: { urls: testUrls },
+      arguments: { urls: testUrls, options: { scrapeOptions: { formats: ["text"] } } },
     });
-    expect(firecrawlAppMock.batchScrape).toHaveBeenCalledWith(testUrls, undefined);
+
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
-    expect(parsedContent.length).toBeGreaterThan(0);
-    expect(parsedContent[0].content).toBe("Batch 1 content");
+    expect(parsedContent).toBeArrayOfSize(testUrls.length);
+    expect(parsedContent[0].url).toBe(testUrls[0]);
+    expect(parsedContent[0].content).toBeString();
     expect(result.isError).toBeUndefined();
   });
 
   it('should return an error for a failed batchScrape via the MCP client', async () => {
-    const invalidUrls = ["https://failed.batch"];
+    const invalidUrls = ["https://this-is-not-a-real-domain-12345.com/batch"];
     const result = await mcpClient.callTool({
       name: "batchScrape",
       arguments: { urls: invalidUrls },
     });
-    expect(firecrawlAppMock.batchScrape).toHaveBeenCalledWith(invalidUrls, undefined);
+
     expect(result.content[0].type).toBe("text");
-    expect(result.content[0].text).toContain(`Failed to perform batch scrape. Details: Mocked batchScrape error from FirecrawlApp`);
+    expect(result.content[0].text).toContain(`Failed to perform batch scrape. Details:`);
     expect(result.isError).toBeTrue();
   });
 
   it('should list all available tools', async () => {
     const toolsResponse = await mcpClient.listTools();
-    expect(toolsResponse.tools).toBeArrayOfSize(7); // Now 7 tools
+    expect(toolsResponse.tools).toBeArrayOfSize(7);
     const toolNames = toolsResponse.tools.map(tool => tool.name).sort();
     expect(toolNames).toEqual([
       "batchScrape",
