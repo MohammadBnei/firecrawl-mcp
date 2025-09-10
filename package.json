@@ -56,6 +56,6 @@
     "@mendable/firecrawl-js": "^4.3.4",
     "@modelcontextprotocol/sdk": "^1.17.5",
     "cors": "^2.8.5",
-    "express": "^4.19.2"
+    "express": "^5.1.0"
   }
 }

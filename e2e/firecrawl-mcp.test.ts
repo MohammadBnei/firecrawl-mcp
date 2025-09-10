@@ -65,7 +65,11 @@ describe('Firecrawl MCP E2E Test', () => {
   });
 
   it('should return OK for health check endpoint', async () => {
-    const response = await fetch(`${serverUrl}health`);
+    const response = await fetch(`${serverUrl}health`, {
+      headers: {
+        "Accept": "application/json, text/event-stream",
+      }
+    });
     expect(response.status).toBe(200);
     expect(await response.text()).toBe('OK');
   });
