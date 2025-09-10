@@ -7,7 +7,7 @@ import pkg from "./package.json";
 import { registerTools } from "./tools";
 import { Server } from "http"; // Import Node.js http Server type
 
-// Environment variables
+// Environment variables are automatically loaded by Bun from .env files
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 8080;
 const FIRECRAWL_BASE_URL = process.env.FIRECRAWL_BASE_URL || "https://api.firecrawl.dev";
 const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY; // Optional, set to undefined if not provided
