@@ -16,13 +16,14 @@ export function registerScrapeUrlTool(mcpServer: McpServer, firecrawlService: Fi
       description: "Scrapes content from a given URL using Firecrawl.",
       inputSchema: z.object({
         url: z.string().url("Invalid URL format"),
-        options: z.record(z.any()).optional(), // Allow optional scrape options
+        // Temporarily removed options: z.record(z.any()).optional(), // Allow optional scrape options
       }),
     },
-    async ({ url, options }) => {
+    async ({ url }) => { // Removed options from destructuring
       try {
         console.log(`MCP Tool 'scrapeUrl' called for URL: ${url}`);
-        const scrapedData = await firecrawlService.scrapeUrl(url, options);
+        // Pass undefined for options for now
+        const scrapedData = await firecrawlService.scrapeUrl(url, undefined);
         return {
           content: [{
             type: "text",
