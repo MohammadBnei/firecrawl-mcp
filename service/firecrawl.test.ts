@@ -61,7 +61,7 @@ const mockFirecrawlAppInstance = {
 // Mock the constructor of FirecrawlApp
 mock.module('@mendable/firecrawl-js', () => {
   return {
-    default: mock(() => mockFirecrawlAppInstance),
+    default: mock(function() { return mockFirecrawlAppInstance; }), // Corrected: use mock() directly for the constructor
   };
 });
 
@@ -76,7 +76,7 @@ describe('FirecrawlService', () => {
     mockFirecrawlAppInstance.cancelCrawl.mockClear();
     mockFirecrawlAppInstance.map.mockClear();
     mockFirecrawlAppInstance.batchScrape.mockClear();
-    (FirecrawlApp as unknown as ReturnType<typeof mock>).mockClear(); // Clear calls on the constructor mock
+    // No need to clear mock on the constructor itself, as we're mocking the module.
 
     // Re-initialize the service to get a fresh mock instance
     firecrawlService = new FirecrawlService({

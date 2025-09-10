@@ -43,7 +43,7 @@ describe('Firecrawl MCP E2E Test', () => {
     // In a real scenario, you'd pass the mock service to the server constructor.
     // Since `index.ts` directly imports and instantiates, we'll rely on `bun:test`'s module mocking.
     mock.module("../service/firecrawl", () => ({
-      FirecrawlService: mock.fn(() => mockFirecrawlService),
+      FirecrawlService: mock(() => mockFirecrawlService), // Corrected: use mock() directly
     }));
 
     const { mcpServer } = await import("../index"); // Import the mcpServer instance
