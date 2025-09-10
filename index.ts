@@ -1,4 +1,4 @@
-import { serve, Server } from "bun";
+import { serve, type Server } from "bun";
 import { ModelContextProtocol } from "@modelcontextprotocol/sdk";
 import { FirecrawlService } from "./service/firecrawl"; // Import FirecrawlService
 
