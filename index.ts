@@ -2,9 +2,8 @@ import { serve, type Server } from "bun";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"; // Import McpServer
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js"; // Import StreamableHTTPServerTransport
 import { FirecrawlService } from "./service/firecrawl"; // Import FirecrawlService
-import { z } from "zod"; // Import z for schema definition
 import pkg from "./package.json"; // Import package.json
-import { registerScrapeUrlTool } from "./tools/scrapeUrl"; // Import the new tool registration function
+import { registerTools } from "./tools";
 
 // Environment variables
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 8080;
@@ -28,7 +27,7 @@ const mcpServer = new McpServer({
 });
 
 // Register MCP Tools
-registerScrapeUrlTool(mcpServer, firecrawlService);
+registerTools(mcpServer, firecrawlService);
 
 // Basic health check endpoint
 const handleHealthCheck = () => {
