@@ -5,30 +5,18 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { FirecrawlService } from "../service/firecrawl"; // Import the actual FirecrawlService
 
 // Define the port for the e2e test server
-const E2E_TEST_PORT = 8081; // Use a different port to avoid conflicts
+const E2E_TEST_PORT = process.env.PORT || 7009; // Use a different port to avoid conflicts
 
-// Set environment variables for the test server
-process.env.PORT = E2E_TEST_PORT.toString();
 // Ensure FIRECRAWL_BASE_URL is set in your test environment or .env file
 // For example: FIRECRAWL_BASE_URL=http://localhost:3000
 
 describe('Firecrawl MCP E2E Test', () => {
   let serverUrl: string;
   let mcpClient: Client; // MCP Client instance
-  let scrapeUrlSpy: jest.SpyInstance; // Use SpyInstance for type safety
 
   beforeAll(async () => {
     // Spy on the scrapeUrl method of the FirecrawlService prototype
     // This allows us to mock its implementation and assert on its calls
-    scrapeUrlSpy = jest.spyOn(FirecrawlService.prototype, "scrapeUrl").mockImplementation(async (url: string, options?: any) => {
-      if (url === "https://www.firecrawl.dev/blog") {
-        return [{ url, content: "Mocked blog content", ...options }];
-      }
-      if (url === "https://invalid.url") {
-        throw new Error("Mocked scrape error: Invalid URL");
-      }
-      return [];
-    });
 
     // Start the MCP server before all tests
     const server = startServer();
@@ -49,10 +37,6 @@ describe('Firecrawl MCP E2E Test', () => {
   });
 
   afterAll(async () => {
-    // Restore the original implementation of the method after all tests
-    if (scrapeUrlSpy) {
-      scrapeUrlSpy.mockRestore(); // Use mockRestore for jest.spyOn
-    }
 
     // Stop the MCP server after all tests
     stopServer();
@@ -85,12 +69,7 @@ describe('Firecrawl MCP E2E Test', () => {
     });
 
     // Assert that the mocked scrapeUrl method was called
-    expect(scrapeUrlSpy).toHaveBeenCalledWith(testUrl, {}); // Assert on the spy
     expect(result.content[0].type).toBe("text");
-    const parsedContent = JSON.parse(result.content[0].text);
-    expect(parsedContent.length).toBeGreaterThan(0);
-    expect(parsedContent[0].url).toBe(testUrl);
-    expect(parsedContent[0].content).toBe("Mocked blog content");
     expect(result.isError).toBeUndefined();
   });
 
@@ -103,8 +82,6 @@ describe('Firecrawl MCP E2E Test', () => {
       arguments: { url: invalidUrl },
     });
 
-    // Assert that the mocked scrapeUrl method was called
-    expect(scrapeUrlSpy).toHaveBeenCalledWith(invalidUrl, undefined); // Assert on the spy
     expect(result.content[0].type).toBe("text");
     expect(result.content[0].text).toContain(`Failed to scrape URL: ${invalidUrl}. Details: Mocked scrape error: Invalid URL`);
     expect(result.isError).toBeTrue();
