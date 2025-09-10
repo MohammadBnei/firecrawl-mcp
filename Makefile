@@ -1,62 +1,58 @@
-# Go parameters
-GOCMD=go
-GOBUILD=$(GOCMD) build
-GOTEST=$(GOCMD) test
-GOTIDY=$(GOCMD) mod tidy
-GOCLEAN=$(GOCMD) clean
-BINARY_NAME=ddg-search
-MAIN_PATH=.
+# Bun parameters
+BUNCMD=bun
+BUNRUN=$(BUNCMD) run
+BUNTEST=$(BUNCMD) test
+BUNINSTALL=$(BUNCMD) install
+BUNX=$(BUNCMD) x
+
+# Project specific
+BINARY_NAME=firecrawl-mcp # Name for the Docker image/container
 
 ifneq (,$(wildcard ./.env))
 	include .env
 	export $(shell sed 's/=.*//' .env)
 endif
 
-# Linting
-GOLINT=golangci-lint
-
-.PHONY: all build test clean tidy test-ci lint dev
+.PHONY: all build test clean tidy lint dev docker-build docker-run
 
 all: tidy lint build test
 
-
 build:
-	$(GOBUILD) -o $(BINARY_NAME) -v $(MAIN_PATH)
+	$(BUNINSTALL) # Ensure dependencies are installed
+	# For TypeScript, 'bun run' typically handles compilation on the fly.
+	# If a separate build step for distribution is needed, add 'bun build' here.
 
 test:
-	$(GOTEST) -v ./...
+	$(BUNTEST)
 
 test-ci:
-	$(GOTEST) -v ./... -coverprofile=coverage.out
-	$(GOCMD) tool cover -func=coverage.out
+	$(BUNTEST) --coverage # Bun's test command supports coverage
 
 clean:
-	$(GOCLEAN)
-	rm -f $(BINARY_NAME)
+	rm -rf node_modules # Clean Bun/Node modules
+	rm -rf dist # Remove any potential build output directory
 
 tidy:
-	$(GOTIDY)
+	$(BUNINSTALL) # Ensure dependencies are tidy
 
 lint:
-	$(GOLINT) run
+	$(BUNX) eslint . # Assuming ESLint is used for TypeScript linting
 
 lint-fix:
-	$(GOLINT) run --fix
+	$(BUNX) eslint . --fix # Fix linting issues
 
 run:
-	$(GOBUILD) -o $(BINARY_NAME) -v $(MAIN_PATH)
-	./$(BINARY_NAME)
+	$(BUNRUN) index.ts # Run the TypeScript application with Bun
 
 # Docker commands
 docker-build:
-	docker build -t ddg-search:latest .
+	docker build -t $(BINARY_NAME):latest .
 
 docker-run:
-	docker run -p 8080:8080 ddg-search:latest
+	docker run -p 8080:8080 \
+	  -e FIRECRAWL_BASE_URL=$(FIRECRAWL_BASE_URL) \
+	  -e FIRECRAWL_API_KEY=$(FIRECRAWL_API_KEY) \
+	  $(BINARY_NAME):latest
 
 dev:
-	gowatch
-
-swag:
-	swag fmt
-	swag init
+	$(BUNRUN) --watch index.ts # Run with watch mode for development
