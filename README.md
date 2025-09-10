@@ -16,7 +16,7 @@ The service can be configured using environment variables:
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `PORT` | Port the MCP server listens on | `8080` |
-| `FIRECRAWL_API_KEY` | API Key for your Firecrawl instance (if required) | `None` |
+| `FIRECRAWL_API_KEY` | API Key for your Firecrawl instance (optional) | `None` |
 | `FIRECRAWL_BASE_URL` | Base URL of your self-hosted Firecrawl instance | `http://localhost:3000` |
 
 ## API Endpoints (MCP Specific)
