@@ -14,7 +14,8 @@
   "author": "Mohammad-Amine BANAEI",
   "license": "DWTFYW",
   "scripts": {
-    "release": "release-it"
+    "release": "release-it",
+    "test": "bun test"
   },
   "release-it": {
     "$schema": "https://unpkg.com/release-it@19/schema/release-it.json",

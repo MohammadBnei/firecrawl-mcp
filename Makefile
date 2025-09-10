@@ -23,10 +23,10 @@ build:
 	# If a separate build step for distribution is needed, add 'bun build' here.
 
 test:
-	$(BUNTEST)
+	$(BUNRUN) test # Use the npm script for testing
 
 test-ci:
-	$(BUNTEST) --coverage # Bun's test command supports coverage
+	$(BUNRUN) test --coverage # Assuming Bun test has coverage option and npm script passes args
 
 clean:
 	rm -rf node_modules # Clean Bun/Node modules
