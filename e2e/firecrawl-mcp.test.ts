@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, jest } from "bun:test";
+import { describe, it, expect, beforeAll, afterAll, jest, mock } from "bun:test"; // Import mock
 import { startServer, stopServer } from "../index";
 import { Client } from "@modelcontextprotocol/sdk/client";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -10,68 +10,64 @@ const E2E_TEST_PORT = process.env.PORT || 7009;
 describe('Firecrawl MCP E2E Test', () => {
   let serverUrl: string;
   let mcpClient: Client;
-  let firecrawlAppMock: jest.Mocked<FirecrawlApp>; // Type for the mocked FirecrawlApp instance
+  let firecrawlAppMock: jest.Mock<FirecrawlApp>; // Type for the mocked FirecrawlApp instance
 
   beforeAll(async () => {
-    // Mock the FirecrawlApp constructor
-    const FirecrawlAppMock = jest.fn(() => {
-      firecrawlAppMock = {
-        scrape: jest.fn(async (url: string, options?: any) => {
-          if (url === "https://www.firecrawl.dev/blog") {
-            return [{ url, content: "Mocked blog content", ...options }];
-          }
-          if (url === "https://invalid.url") {
-            // This is the error that FirecrawlService.scrapeUrl will catch and re-throw
-            throw new Error("Mocked scrape error: Invalid URL from FirecrawlApp");
-          }
-          return [];
-        }),
-        crawl: jest.fn(async (url: string, options?: any) => {
-          if (url === "https://www.firecrawl.dev/docs") {
-            return [{ url, content: "Mocked crawled doc 1" }, { url: `${url}/page2`, content: "Mocked crawled doc 2" }];
-          }
-          throw new Error("Mocked crawl error from FirecrawlApp");
-        }),
-        startCrawl: jest.fn(async (url: string, options?: any) => {
-          if (url === "https://www.firecrawl.dev/start") {
-            return { id: "mock-crawl-id-123" };
-          }
-          throw new Error("Mocked startCrawl error from FirecrawlApp");
-        }),
-        getCrawlStatus: jest.fn(async (crawlId: string, options?: any) => {
-          if (crawlId === "mock-crawl-id-123") {
-            return { status: "completed", data: [{ url: "mocked.com/data", content: "Mocked crawl data" }] };
-          }
-          throw new Error("Mocked getCrawlStatus error: ID not found from FirecrawlApp");
-        }),
-        cancelCrawl: jest.fn(async (crawlId: string) => {
-          if (crawlId === "mock-crawl-id-123") {
-            return true;
-          }
-          return false;
-        }),
-        map: jest.fn(async (url: string, options?: any) => {
-          if (url === "https://www.firecrawl.dev/map") {
-            return { links: ["link1", "link2"], ...options };
-          }
-          throw new Error("Mocked mapWebsite error from FirecrawlApp");
-        }),
-        batchScrape: jest.fn(async (urls: string[], options?: any) => {
-          if (urls.includes("https://www.firecrawl.dev/batch1")) {
-            return [{ url: "https://www.firecrawl.dev/batch1", content: "Batch 1 content" }];
-          }
-          throw new Error("Mocked batchScrape error from FirecrawlApp");
-        }),
-        // Add other methods of FirecrawlApp if they are used by FirecrawlService
-        // For example, if FirecrawlApp has a 'scrapeUrl' method, mock it here.
-      } as unknown as FirecrawlApp; // Cast to FirecrawlApp
-      return firecrawlAppMock;
+    // Mock the FirecrawlApp constructor using mock.module
+    mock.module('@mendable/firecrawl-js', () => {
+      const FirecrawlAppConstructorMock = jest.fn(() => {
+        firecrawlAppMock = {
+          scrape: jest.fn(async (url: string, options?: any) => {
+            if (url === "https://www.firecrawl.dev/blog") {
+              return [{ url, content: "Mocked blog content", ...options }];
+            }
+            if (url === "https://invalid.url") {
+              throw new Error("Mocked scrape error: Invalid URL from FirecrawlApp");
+            }
+            return [];
+          }),
+          crawl: jest.fn(async (url: string, options?: any) => {
+            if (url === "https://www.firecrawl.dev/docs") {
+              return [{ url, content: "Mocked crawled doc 1" }, { url: `${url}/page2`, content: "Mocked crawled doc 2" }];
+            }
+            throw new Error("Mocked crawl error from FirecrawlApp");
+          }),
+          startCrawl: jest.fn(async (url: string, options?: any) => {
+            if (url === "https://www.firecrawl.dev/start") {
+              return { id: "mock-crawl-id-123" };
+            }
+            throw new Error("Mocked startCrawl error from FirecrawlApp");
+          }),
+          getCrawlStatus: jest.fn(async (crawlId: string, options?: any) => {
+            if (crawlId === "mock-crawl-id-123") {
+              return { status: "completed", data: [{ url: "mocked.com/data", content: "Mocked crawl data" }] };
+            }
+            throw new Error("Mocked getCrawlStatus error: ID not found from FirecrawlApp");
+          }),
+          cancelCrawl: jest.fn(async (crawlId: string) => {
+            if (crawlId === "mock-crawl-id-123") {
+              return true;
+            }
+            return false;
+          }),
+          map: jest.fn(async (url: string, options?: any) => {
+            if (url === "https://www.firecrawl.dev/map") {
+              return { links: ["link1", "link2"], ...options };
+            }
+            throw new Error("Mocked mapWebsite error from FirecrawlApp");
+          }),
+          batchScrape: jest.fn(async (urls: string[], options?: any) => {
+            if (urls.includes("https://www.firecrawl.dev/batch1")) {
+              return [{ url: "https://www.firecrawl.dev/batch1", content: "Batch 1 content" }];
+            }
+            throw new Error("Mocked batchScrape error from FirecrawlApp");
+          }),
+        } as unknown as FirecrawlApp;
+      });
+      return {
+        default: FirecrawlAppConstructorMock, // Mock the default export
+      };
     });
-
-    // Replace the actual FirecrawlApp with our mock
-    jest.mock('@mendable/firecrawl-js', () => ({
-      default: FirecrawlAppMock,
-    }));
 
     // Start the MCP server
     const server = startServer();
@@ -91,7 +87,8 @@ describe('Firecrawl MCP E2E Test', () => {
 
   afterAll(async () => {
     // Restore all mocks
-    jest.restoreAllMocks(); // This restores all mocks created with jest.mock and jest.spyOn
+    jest.restoreAllMocks(); // This restores all mocks created with jest.spyOn
+    mock.restoreAll(); // Restore all module mocks
 
     // Stop the MCP server
     stopServer();
@@ -137,7 +134,6 @@ describe('Firecrawl MCP E2E Test', () => {
     });
     expect(firecrawlAppMock.scrape).toHaveBeenCalledWith(invalidUrl, undefined);
     expect(result.content[0].type).toBe("text");
-    // The error message will be wrapped by FirecrawlService
     expect(result.content[0].text).toContain(`Failed to scrape URL: ${invalidUrl}. Details: Mocked scrape error: Invalid URL from FirecrawlApp`);
     expect(result.isError).toBeTrue();
   });
