@@ -4,6 +4,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { FirecrawlService } from "./service/firecrawl"; // Import FirecrawlService
 import { z } from "zod"; // Import z for schema definition
 import pkg from "./package.json"; // Import package.json
+import { registerScrapeUrlTool } from "./tools/scrapeUrl"; // Import the new tool registration function
 
 // Environment variables
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 8080;
@@ -26,42 +27,8 @@ const mcpServer = new McpServer({
   },
 });
 
-// Register a tool for scraping URLs
-mcpServer.registerTool(
-  "scrapeUrl",
-  {
-    title: "Scrape URL",
-    description: "Scrapes content from a given URL using Firecrawl.",
-    inputSchema: z.object({
-      url: z.string().url("Invalid URL format"),
-      options: z.record(z.any()).optional(), // Allow optional scrape options
-    }),
-  },
-  async ({ url, options }) => {
-    try {
-      console.log(`MCP Tool 'scrapeUrl' called for URL: ${url}`);
-      const scrapedData = await firecrawlService.scrapeUrl(url, options);
-      return {
-        content: [{
-          type: "text",
-          text: JSON.stringify(scrapedData, null, 2), // Return scraped data as JSON string
-        }],
-        // You might want to return a more structured response for MCP clients
-        // For example, if Firecrawl returns markdown, you could return:
-        // content: [{ type: "text", text: scrapedData[0]?.content || "", mimeType: "text/markdown" }]
-      };
-    } catch (error) {
-      console.error(`Error in 'scrapeUrl' tool for ${url}:`, error);
-      return {
-        content: [{
-          type: "text",
-          text: `Failed to scrape URL: ${url}. Details: ${error.message}`,
-        }],
-        isError: true,
-      };
-    }
-  }
-);
+// Register MCP Tools
+registerScrapeUrlTool(mcpServer, firecrawlService);
 
 // Basic health check endpoint
 const handleHealthCheck = () => {
