@@ -162,7 +162,7 @@ export function registerScrapeUrlTool(mcpServer: McpServer, firecrawlService: Fi
         return {
           content: [{
             type: "text",
-            text: JSON.stringify(scrapedData, null, 2),
+            text: JSON.stringify(scrapedData.json),
           }],
         };
       } catch (error) {

@@ -38,8 +38,6 @@ describe('Firecrawl MCP scrapeUrl Tool E2E Test (Live API)', () => {
       arguments: { url: testUrl, formats: ["markdown"] },
     });
 
-    console.log({result: JSON.stringify(result, null, 2)});
-
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text); // Parse the outer text field
     expect(parsedContent).toBeObject(); // Expect the parsed content to be an object
