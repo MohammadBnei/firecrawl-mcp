@@ -1,6 +1,8 @@
 import { serve, type Server } from "bun";
-import { ModelContextProtocol } from "@modelcontextprotocol/sdk";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"; // Import McpServer
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js"; // Import StreamableHTTPServerTransport
 import { FirecrawlService } from "./service/firecrawl"; // Import FirecrawlService
+import { z } from "zod"; // Import z for schema definition
 
 // Environment variables
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 8080;
@@ -13,60 +15,72 @@ const firecrawlService = new FirecrawlService({
   apiKey: FIRECRAWL_API_KEY,
 });
 
-// Initialize MCP SDK
-const mcp = new ModelContextProtocol({
-  // You might want to configure the MCP SDK further here
-  // For example, defining the capabilities of this MCP
+// Initialize MCP Server
+const mcpServer = new McpServer({
+  name: "firecrawl-mcp",
+  version: "1.0.0",
+  // Add capabilities if needed, e.g., tools, resources, prompts
+  capabilities: {
+    tools: {},
+  },
 });
+
+// Register a tool for scraping URLs
+mcpServer.registerTool(
+  "scrapeUrl",
+  {
+    title: "Scrape URL",
+    description: "Scrapes content from a given URL using Firecrawl.",
+    inputSchema: z.object({
+      url: z.string().url("Invalid URL format"),
+      options: z.record(z.any()).optional(), // Allow optional scrape options
+    }),
+  },
+  async ({ url, options }) => {
+    try {
+      console.log(`MCP Tool 'scrapeUrl' called for URL: ${url}`);
+      const scrapedData = await firecrawlService.scrapeUrl(url, options);
+      return {
+        content: [{
+          type: "text",
+          text: JSON.stringify(scrapedData, null, 2), // Return scraped data as JSON string
+        }],
+        // You might want to return a more structured response for MCP clients
+        // For example, if Firecrawl returns markdown, you could return:
+        // content: [{ type: "text", text: scrapedData[0]?.content || "", mimeType: "text/markdown" }]
+      };
+    } catch (error) {
+      console.error(`Error in 'scrapeUrl' tool for ${url}:`, error);
+      return {
+        content: [{
+          type: "text",
+          text: `Failed to scrape URL: ${url}. Details: ${error.message}`,
+        }],
+        isError: true,
+      };
+    }
+  }
+);
 
 // Basic health check endpoint
 const handleHealthCheck = () => {
   return new Response("OK", { status: 200 });
 };
 
-// Main MCP endpoint handler
+// Main MCP endpoint handler using StreamableHTTPServerTransport
 const handleMCPRequest = async (request: Request) => {
-  try {
-    // For this e2e test, we'll simulate a simple scrape request
-    // In a real MCP, you'd parse the MCP request body to determine the action
-    // and parameters (e.g., URL to scrape).
+  // Create a new transport for each request in a stateless manner
+  // For stateful sessions, you would manage transports differently (e.g., map by session ID)
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined, // Stateless mode
+  });
 
-    // Example: Assume the MCP request body contains a 'url' field for scraping
-    const requestBody = await request.json();
-    const urlToScrape = requestBody.url || "https://www.firecrawl.dev"; // Default for testing
+  // Connect the MCP server to this transport for the duration of this request
+  await mcpServer.connect(transport);
 
-    if (!urlToScrape) {
-      return new Response(JSON.stringify({ error: "Missing 'url' in MCP request body" }), {
-        headers: { "Content-Type": "application/json" },
-        status: 400,
-      });
-    }
-
-    console.log(`MCP Request: Scraping URL: ${urlToScrape}`);
-    const firecrawlResult = await firecrawlService.scrapeUrl(urlToScrape, {
-      formats: ['markdown', 'html'], // Example options
-    });
-
-    const mcpResponse = {
-      status: "success",
-      message: `Scraped URL: ${urlToScrape}`,
-      data: {
-        firecrawlBaseUrl: FIRECRAWL_BASE_URL,
-        scrapedData: firecrawlResult,
-      }
-    };
-
-    return new Response(JSON.stringify(mcpResponse), {
-      headers: { "Content-Type": "application/json" },
-      status: 200,
-    });
-  } catch (error) {
-    console.error("Error handling MCP request:", error);
-    return new Response(JSON.stringify({ error: "Internal Server Error", details: error.message }), {
-      headers: { "Content-Type": "application/json" },
-      status: 500,
-    });
-  }
+  // Handle the request using the transport
+  const response = await transport.handleRequest(request, new Response(), await request.json());
+  return response;
 };
 
 // Server configuration
@@ -79,7 +93,8 @@ const serverConfig = {
       return handleHealthCheck();
     }
 
-    if (url.pathname === "/mcp" && request.method === "POST") { // Assuming MCP requests are POST to /mcp
+    // All MCP communication goes through the /mcp endpoint
+    if (url.pathname === "/mcp") {
       return handleMCPRequest(request);
     }
 
