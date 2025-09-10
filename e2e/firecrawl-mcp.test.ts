@@ -37,7 +37,7 @@ describe('Firecrawl MCP E2E Test', () => {
     // Start the MCP server before all tests
     const server = startServer();
     serverUrl = server.url.toString();
-    console.log(`E2E Test: MCP server started at ${serverUrl}`);
+    console.log(`E2E Test: MCP server started at ${serverUrl}`); // Log server URL
 
     // Give the server a moment to fully start
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -51,7 +51,7 @@ describe('Firecrawl MCP E2E Test', () => {
       accept: "application/json, text/event-stream", // Set the required Accept header
     });
     await mcpClient.connect(transport);
-    console.log("E2E Test: MCP client connected.");
+    console.log("E2E Test: MCP client connected."); // Log client connection status
   });
 
   afterAll(async () => {

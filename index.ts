@@ -8,7 +8,7 @@ import pkg from "./package.json"; // Import package.json
 // Environment variables
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 8080;
 const FIRECRAWL_BASE_URL = process.env.FIRECRAWL_BASE_URL || "http://localhost:3000";
-const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY || "none"; // Optional
+const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY || undefined; // Optional, set to undefined if not provided
 
 // Initialize FirecrawlService
 const firecrawlService = new FirecrawlService({
