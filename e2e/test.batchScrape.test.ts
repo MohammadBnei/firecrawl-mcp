@@ -41,8 +41,9 @@ describe('Firecrawl MCP batchScrape Tool E2E Test (Live API)', () => {
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
     expect(parsedContent).toBeArrayOfSize(testUrls.length);
-    expect(parsedContent[0].url).toBeString(); // URL might be redirected, so check for string
-    expect(parsedContent[0].content).toBeString();
+    // Corrected assertion: Access url from metadata
+    expect(parsedContent[0].metadata.url).toBeString();
+    expect(parsedContent[0].markdown).toBeString();
     expect(result.isError).toBeUndefined();
   });
 
