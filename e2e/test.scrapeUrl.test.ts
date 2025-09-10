@@ -31,7 +31,7 @@ describe('Firecrawl MCP scrapeUrl Tool E2E Test (Live API)', () => {
     console.log("E2E Test: MCP server and client stopped for scrapeUrl.");
   });
 
-  it('should successfully scrape a URL via the MCP client', async () => {
+  it('should successfully scrape a URL via the MCP client with markdown format', async () => {
     const testUrl = "https://www.google.com";
     const result = await mcpClient.callTool({
       name: "scrapeUrl",
@@ -46,6 +46,55 @@ describe('Firecrawl MCP scrapeUrl Tool E2E Test (Live API)', () => {
     expect(parsedContent.markdown).toBeString(); // Check for the markdown property
     expect(parsedContent.metadata).toBeObject(); // Check for the metadata property
     expect(parsedContent.metadata.sourceURL).toBe(testUrl); // Check sourceURL within metadata
+    expect(result.isError).toBeUndefined();
+  });
+
+  it('should successfully scrape a URL via the MCP client with html format', async () => {
+    const testUrl = "https://www.google.com";
+    const result = await mcpClient.callTool({
+      name: "scrapeUrl",
+      arguments: { url: testUrl, formats: ["html"] },
+    });
+
+    expect(result.content[0].type).toBe("text");
+    const parsedContent = JSON.parse(result.content[0].text);
+    expect(parsedContent).toBeObject();
+    expect(parsedContent.html).toBeString(); // Check for the html property
+    expect(parsedContent.metadata).toBeObject();
+    expect(parsedContent.metadata.sourceURL).toBe(testUrl);
+    expect(result.isError).toBeUndefined();
+  });
+
+  it('should successfully scrape a URL via the MCP client with rawHtml format', async () => {
+    const testUrl = "https://www.google.com";
+    const result = await mcpClient.callTool({
+      name: "scrapeUrl",
+      arguments: { url: testUrl, formats: ["rawHtml"] },
+    });
+
+    expect(result.content[0].type).toBe("text");
+    const parsedContent = JSON.parse(result.content[0].text);
+    expect(parsedContent).toBeObject();
+    expect(parsedContent.rawHtml).toBeString(); // Check for the rawHtml property
+    expect(parsedContent.metadata).toBeObject();
+    expect(parsedContent.metadata.sourceURL).toBe(testUrl);
+    expect(result.isError).toBeUndefined();
+  });
+
+  it('should successfully scrape a URL via the MCP client with markdown and html formats', async () => {
+    const testUrl = "https://www.google.com";
+    const result = await mcpClient.callTool({
+      name: "scrapeUrl",
+      arguments: { url: testUrl, formats: ["markdown", "html"] },
+    });
+
+    expect(result.content[0].type).toBe("text");
+    const parsedContent = JSON.parse(result.content[0].text);
+    expect(parsedContent).toBeObject();
+    expect(parsedContent.markdown).toBeString(); // Check for markdown
+    expect(parsedContent.html).toBeString();     // Check for html
+    expect(parsedContent.metadata).toBeObject();
+    expect(parsedContent.metadata.sourceURL).toBe(testUrl);
     expect(result.isError).toBeUndefined();
   });
 
