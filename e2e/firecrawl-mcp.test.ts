@@ -61,7 +61,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
     const testUrl = "https://www.google.com"; // Changed to google.com
     const result = await mcpClient.callTool({
       name: "scrapeUrl",
-      arguments: { url: testUrl, options: { formats: ["text"] } }, // Request text format for simpler assertion
+      arguments: { url: testUrl, formats: ["text"] }, // Arguments passed directly
     });
 
     expect(result.content[0].type).toBe("text");
@@ -89,7 +89,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
     const testUrl = "https://www.google.com"; // Changed to google.com
     const result = await mcpClient.callTool({
       name: "crawlUrl",
-      arguments: { url: testUrl, options: { limit: 1, scrapeOptions: { formats: ["text"] } } }, // Limit to 1 page
+      arguments: { url: testUrl, limit: 1, scrapeOptions: { formats: ["text"] } }, // Arguments passed directly
     });
 
     expect(result.content[0].type).toBe("text");
@@ -104,7 +104,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
     const invalidUrl = "https://this-is-not-a-real-domain-12345.com/crawl";
     const result = await mcpClient.callTool({
       name: "crawlUrl",
-      arguments: { url: invalidUrl, options: { limit: 1 } },
+      arguments: { url: invalidUrl, limit: 1 },
     });
 
     expect(result.content[0].type).toBe("text");
@@ -116,7 +116,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
     const testUrl = "https://www.google.com"; // Changed to google.com
     const result = await mcpClient.callTool({
       name: "startCrawl",
-      arguments: { url: testUrl, options: { limit: 1 } },
+      arguments: { url: testUrl, limit: 1 }, // Arguments passed directly
     });
 
     expect(result.content[0].type).toBe("text");
@@ -153,7 +153,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
     // First, start a crawl to get a valid job ID
     const startResult = await mcpClient.callTool({
       name: "startCrawl",
-      arguments: { url: "https://www.google.com", options: { limit: 1 } }, // Changed to google.com
+      arguments: { url: "https://www.google.com", limit: 1 }, // Changed to google.com
     });
     const { jobId } = JSON.parse(startResult.content[0].text);
 
@@ -185,7 +185,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
     // First, start a crawl to get a valid job ID
     const startResult = await mcpClient.callTool({
       name: "startCrawl",
-      arguments: { url: "https://www.google.com", options: { limit: 1 } }, // Changed to google.com
+      arguments: { url: "https://www.google.com", limit: 1 }, // Changed to google.com
     });
     const { jobId } = JSON.parse(startResult.content[0].text);
 
@@ -221,7 +221,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
     const testUrl = "https://www.google.com"; // Changed to google.com
     const result = await mcpClient.callTool({
       name: "mapWebsite",
-      arguments: { url: testUrl, options: { limit: 1 } }, // Limit for faster test
+      arguments: { url: testUrl, limit: 1 }, // Arguments passed directly
     });
 
     expect(result.content[0].type).toBe("text");
@@ -248,7 +248,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
     const testUrls = ["https://www.google.com", "https://www.bing.com"]; // Use real, stable URLs
     const result = await mcpClient.callTool({
       name: "batchScrape",
-      arguments: { urls: testUrls, options: { scrapeOptions: { formats: ["text"] } } },
+      arguments: { urls: testUrls, scrapeOptions: { formats: ["text"] } }, // Arguments passed directly
     });
 
     expect(result.content[0].type).toBe("text");
