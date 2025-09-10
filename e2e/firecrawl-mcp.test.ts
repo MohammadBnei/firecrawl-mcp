@@ -15,9 +15,9 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
   let mcpClient: Client;
 
   beforeAll(async () => {
-    // Ensure API key is present for live E2E tests
-    if (!process.env.FIRECRAWL_API_KEY) {
-      throw new Error("FIRECRAWL_API_KEY environment variable is required for live E2E tests.");
+    // Ensure FIRECRAWL_BASE_URL is present for live E2E tests
+    if (!process.env.FIRECRAWL_BASE_URL) {
+      throw new Error("FIRECRAWL_BASE_URL environment variable is required for live E2E tests.");
     }
 
     // Start the MCP server
