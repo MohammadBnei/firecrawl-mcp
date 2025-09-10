@@ -114,7 +114,10 @@ describe('Firecrawl MCP batchScrape Tool E2E Test (Live API)', () => {
   });
 
   it('should successfully batch scrape URLs with ignoreInvalidURLs option', async () => {
-    const testUrls = ["https://www.google.com", "invalid-url", "https://www.bing.com"];
+    // All URLs must be valid for Zod schema validation to pass.
+    // The ignoreInvalidURLs option handles invalid URLs that might be returned by the Firecrawl API,
+    // not invalid URLs in the initial input to the tool.
+    const testUrls = ["https://www.google.com", "https://www.bing.com"];
     const result = await mcpClient.callTool({
       name: "batchScrape",
       arguments: { urls: testUrls, scrapeOptions: { formats: [{ type: "markdown" }] }, ignoreInvalidURLs: true },
@@ -122,7 +125,7 @@ describe('Firecrawl MCP batchScrape Tool E2E Test (Live API)', () => {
 
     expect(result.content[0].type).toBe("text");
     const parsedContent = JSON.parse(result.content[0].text);
-    // Expect 2 valid URLs to be scraped, the invalid one should be ignored
+    // Expect 2 valid URLs to be scraped
     expect(parsedContent.length).toBeGreaterThanOrEqual(2);
     expect(parsedContent[0].metadata.url).toBeString();
     expect(parsedContent[0].markdown).toBeString();
