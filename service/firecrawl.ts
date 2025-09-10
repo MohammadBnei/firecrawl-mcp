@@ -1,10 +1,17 @@
 import FirecrawlApp from '@mendable/firecrawl-js';
 
+/**
+ * Configuration interface for FirecrawlService.
+ */
 interface FirecrawlServiceConfig {
   apiKey?: string;
   baseUrl?: string;
 }
 
+/**
+ * Service class to interact with the Firecrawl API.
+ * It wraps the FirecrawlApp SDK and provides methods for various Firecrawl operations.
+ */
 export class FirecrawlService {
   private firecrawl: FirecrawlApp;
 
@@ -20,16 +27,16 @@ export class FirecrawlService {
   }
 
   /**
-   * Scrapes a single URL.
+   * Scrapes content from a given URL.
    * @param url The URL to scrape.
-   * @param options Optional scrape parameters (e.g., formats).
-   * @returns The scraped data.
+   * @param options Optional parameters for scraping.
+   * @returns The scraped content.
    */
   async scrapeUrl(url: string, options?: any): Promise<any> {
     try {
       const result = await this.firecrawl.scrape(url, options);
       return result;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error scraping URL ${url}:`, error);
       // Ensure the error message is consistent for testing
       throw new Error(`Failed to scrape URL: ${url}. Details: ${error.message}`);
@@ -39,46 +46,46 @@ export class FirecrawlService {
   /**
    * Crawls a website and waits for completion, returning all scraped data.
    * @param url The URL to crawl.
-   * @param options Optional crawl parameters.
+   * @param options Optional parameters for crawling.
    * @returns The crawled data.
    */
   async crawlUrl(url: string, options?: any): Promise<any> {
     try {
       const result = await this.firecrawl.crawl(url, options);
       return result;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error crawling URL ${url}:`, error);
       throw new Error(`Failed to crawl URL: ${url}. Details: ${error.message}`);
     }
   }
 
   /**
-   * Starts a crawl job for a given URL.
-   * @param url The starting URL for the crawl.
-   * @param options Optional crawl parameters (e.g., limit, excludePaths).
-   * @returns The job ID of the started crawl.
+   * Starts a crawl job without waiting for completion, returning a job ID.
+   * @param url The URL to start crawling.
+   * @param options Optional parameters for starting the crawl.
+   * @returns An object containing the job ID.
    */
   async startCrawl(url: string, options?: any): Promise<{ id: string }> {
     try {
       const { id } = await this.firecrawl.startCrawl(url, options);
       return { id };
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error starting crawl for URL ${url}:`, error);
       throw new Error(`Failed to start crawl for URL: ${url}. Details: ${error.message}`);
     }
   }
 
   /**
-   * Checks the status of a crawl job.
+   * Checks the status of a previously started crawl job.
    * @param crawlId The ID of the crawl job.
-   * @param options Optional parameters for checking status (e.g., autoPaginate, maxPages).
-   * @returns The status and data of the crawl job.
+   * @param options Optional parameters for getting crawl status.
+   * @returns The status of the crawl job.
    */
   async getCrawlStatus(crawlId: string, options?: any): Promise<any> {
     try {
       const status = await this.firecrawl.getCrawlStatus(crawlId, options);
       return status;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error getting crawl status for ID ${crawlId}:`, error);
       throw new Error(`Failed to get crawl status for ID: ${crawlId}. Details: ${error.message}`);
     }
@@ -87,13 +94,13 @@ export class FirecrawlService {
   /**
    * Cancels a running crawl job.
    * @param crawlId The ID of the crawl job to cancel.
-   * @returns True if cancellation was successful, false otherwise.
+   * @returns True if the cancellation was successful, false otherwise.
    */
   async cancelCrawl(crawlId: string): Promise<boolean> {
     try {
       const ok = await this.firecrawl.cancelCrawl(crawlId);
       return ok;
-    } catch (error) {
+    } catch (error: any) {
       // Firecrawl API might return an error if job not found, or just false.
       // We should only re-throw if it's a true unexpected error.
       // For "Job not found" or similar, we can return false.
@@ -101,22 +108,22 @@ export class FirecrawlService {
         console.warn(`Crawl job ${crawlId} not found for cancellation.`);
         return false;
       }
-      console.error(`Error cancelling crawl for ID ${crawlId}:`, error);
-      throw new Error(`Failed to cancel crawl for ID: ${crawlId}. Details: ${error.message}`);
+      console.error(`Error canceling crawl job ${crawlId}:`, error);
+      throw new Error(`Failed to cancel crawl job: ${crawlId}. Details: ${error.message}`);
     }
   }
 
   /**
-   * Maps a website to get its links.
-   * @param url The URL to map.
-   * @param options Optional map parameters (e.g., limit).
-   * @returns The mapped data including links.
+   * Maps a website to get its links and structure.
+   * @param url The URL of the website to map.
+   * @param options Optional parameters for mapping.
+   * @returns The website map.
    */
   async mapWebsite(url: string, options?: any): Promise<any> {
     try {
       const result = await this.firecrawl.map(url, options);
       return result;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error mapping website ${url}:`, error);
       throw new Error(`Failed to map website: ${url}. Details: ${error.message}`);
     }
@@ -125,16 +132,33 @@ export class FirecrawlService {
   /**
    * Performs a batch scrape of multiple URLs.
    * @param urls An array of URLs to scrape.
-   * @param options Optional batch scrape parameters.
-   * @returns The result of the batch scrape.
+   * @param options Optional parameters for batch scraping.
+   * @returns The result of the batch scrape operation.
    */
   async batchScrape(urls: string[], options?: any): Promise<any> {
     try {
-      const result = await this.firecrawl.batchScrape(urls, options);
+      // The Firecrawl SDK's batchScrape method expects the urls as part of the options object
+      const result = await this.firecrawl.batchScrape({ urls, ...options });
       return result;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error performing batch scrape:`, error);
       throw new Error(`Failed to perform batch scrape. Details: ${error.message}`);
+    }
+  }
+
+  /**
+   * Performs a web search and optionally scrapes content from the results.
+   * @param query The search query.
+   * @param options Optional parameters for the search.
+   * @returns The search results.
+   */
+  async search(query: string, options?: any): Promise<any> {
+    try {
+      const result = await this.firecrawl.search(query, options);
+      return result;
+    } catch (error: any) {
+      console.error(`Error performing search for query "${query}":`, error);
+      throw new Error(`Failed to perform search. Details: ${error.message}`);
     }
   }
 }
