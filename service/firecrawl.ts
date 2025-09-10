@@ -31,6 +31,7 @@ export class FirecrawlService {
       return result;
     } catch (error) {
       console.error(`Error scraping URL ${url}:`, error);
+      // Ensure the error message is consistent for testing
       throw new Error(`Failed to scrape URL: ${url}. Details: ${error.message}`);
     }
   }
