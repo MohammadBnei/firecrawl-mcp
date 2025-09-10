@@ -4,11 +4,11 @@ import { FirecrawlService } from "../service/firecrawl";
 
 // Define schemas for scrape options based on OpenAPI documentation
 const FormatsSchema = z.array(z.union([
-  z.literal("markdown"),
-  z.literal("summary"),
-  z.literal("html"),
-  z.literal("rawHtml"),
-  z.literal("links"),
+  z.object({ type: z.literal("markdown") }),
+  z.object({ type: z.literal("summary") }),
+  z.object({ type: z.literal("html") }),
+  z.object({ type: z.literal("rawHtml") }),
+  z.object({ type: z.literal("links") }),
   z.object({
     type: z.literal("screenshot"),
     fullPage: z.boolean().optional(),
