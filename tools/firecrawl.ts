@@ -15,7 +15,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Scrape URL",
       description: "Scrapes content from a given URL using Firecrawl. Returns content in markdown, html, or raw text.",
-      inputSchema: z.object({
+      inputSchema:{
         url: z.string().url("Invalid URL format"),
         options: z.object({
           formats: z.array(z.enum(["markdown", "html", "raw"])).optional(),
@@ -43,7 +43,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
             encoding: z.enum(["base64", "binary"]).optional(),
           }).optional(),
         }).optional(),
-      }),
+      },
     },
     async ({ url, options }) => {
       try {
@@ -74,7 +74,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Crawl URL",
       description: "Crawls a website and waits for completion, returning all scraped data.",
-      inputSchema: z.object({
+      inputSchema: {
         url: z.string().url("Invalid URL format"),
         options: z.object({
           limit: z.number().int().positive().optional(),
@@ -119,7 +119,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
           pollInterval: z.number().int().positive().optional(),
           timeout: z.number().int().positive().optional(),
         }).optional(),
-      }),
+      },
     },
     async ({ url, options }) => {
       try {
@@ -150,7 +150,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Start Crawl Job",
       description: "Starts a crawl job without waiting for completion, returning a job ID.",
-      inputSchema: z.object({
+      inputSchema: {
         url: z.string().url("Invalid URL format"),
         options: z.object({
           limit: z.number().int().positive().optional(),
@@ -187,7 +187,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
             }).optional(),
           }).optional(),
         }).optional(),
-      }),
+      },
     },
     async ({ url, options }) => {
       try {
@@ -218,7 +218,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Check Crawl Status",
       description: "Checks the status of a previously started crawl job.",
-      inputSchema: z.object({
+      inputSchema: {
         crawlId: z.string().min(1, "Crawl ID cannot be empty"),
         options: z.object({
           autoPaginate: z.boolean().optional(),
@@ -226,7 +226,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
           maxResults: z.number().int().positive().optional(),
           maxWaitTime: z.number().int().positive().optional(),
         }).optional(),
-      }),
+      },
     },
     async ({ crawlId, options }) => {
       try {
@@ -257,9 +257,9 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Cancel Crawl Job",
       description: "Cancels a running crawl job.",
-      inputSchema: z.object({
+      inputSchema: {
         crawlId: z.string().min(1, "Crawl ID cannot be empty"),
-      }),
+      },
     },
     async ({ crawlId }) => {
       try {
@@ -290,7 +290,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Map Website",
       description: "Maps a website to get its links and structure.",
-      inputSchema: z.object({
+      inputSchema: {
         url: z.string().url("Invalid URL format"),
         options: z.object({
           limit: z.number().int().positive().optional(),
@@ -300,7 +300,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
           allowList: z.array(z.string()).optional(),
           denyList: z.array(z.string()).optional(),
         }).optional(),
-      }),
+      },
     },
     async ({ url, options }) => {
       try {
@@ -331,7 +331,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
     {
       title: "Batch Scrape URLs",
       description: "Performs a batch scrape of multiple URLs.",
-      inputSchema: z.object({
+      inputSchema: {
         urls: z.array(z.string().url("Invalid URL format in array")).min(1, "At least one URL is required"),
         options: z.object({
           // scrapeOptions are the same as for scrapeUrl
@@ -367,7 +367,7 @@ export function registerFirecrawlTools(mcpServer: McpServer, firecrawlService: F
           maxResults: z.number().int().positive().optional(),
           maxWaitTime: z.number().int().positive().optional(),
         }).optional(),
-      }),
+      },
     },
     async ({ urls, options }) => {
       try {

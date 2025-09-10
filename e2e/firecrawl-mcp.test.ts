@@ -15,10 +15,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
   let mcpClient: Client;
 
   beforeAll(async () => {
-    // Ensure FIRECRAWL_BASE_URL is present for live E2E tests
-    if (!process.env.FIRECRAWL_BASE_URL) {
-      throw new Error("FIRECRAWL_BASE_URL environment variable is required for live E2E tests.");
-    }
+    console.log("E2E Test: Starting MCP server and client...");
 
     // Start the MCP server
     const server = startServer();
@@ -64,7 +61,7 @@ describe('Firecrawl MCP E2E Test (Live API)', () => {
     const testUrl = "https://www.example.com";
     const result = await mcpClient.callTool({
       name: "scrapeUrl",
-      arguments: { url: testUrl, options: { formats: ["text"] } }, // Request text format for simpler assertion
+      arguments: { url: testUrl, options: { formats: ["markdown"] } }, // Request text format for simpler assertion
     });
 
     expect(result.content[0].type).toBe("text");
