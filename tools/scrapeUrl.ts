@@ -36,7 +36,7 @@ const FormatsSchema = z.array(
   z.union([
     z.literal("markdown"), // Allow simple string formats
     z.literal("html"),
-    z.literal("raw"), // 'raw' is used in SDK, 'rawHtml' in API docs
+    z.literal("rawHtml"), // Changed from 'raw' to 'rawHtml' based on API docs
     FormatMarkdownSchema,
     FormatSummarySchema,
     FormatHtmlSchema,
